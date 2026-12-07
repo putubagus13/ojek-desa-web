@@ -132,6 +132,33 @@ Berkas itu hasil generate dan tidak diedit manual.
 | `VITE_API_URL` | Alamat backend tanpa `/api/v1` (bawaan `http://localhost:3000`) |
 
 Semua variabel `VITE_*` ikut tertanam di berkas yang dikirim ke browser: jangan pernah menaruh rahasia di sana.
+`VITE_API_URL` yang dikosongkan berarti API berada di alamat yang sama dengan dashboard (dipakai image Docker).
+
+## Deploy staging
+
+Sudah dicoba di laptop; **belum pernah dipasang di server**.
+
+Dashboard dan API harus berada di **satu alamat**, karena cookie sesi memakai `SameSite=Strict`. Image di
+repo ini berisi hasil build dan nginx yang meneruskan `/api/`, `/socket.io/`, `/health`, dan
+`/telegram/webhook/` ke API.
+
+```
+internet ──HTTPS──> proxy TLS ──> web (nginx, 127.0.0.1:8080) ──> api:3000
+```
+
+1. Jalankan API lebih dulu ([runbook](../ojek-desa-docs/runbook.md) → _Deploy staging_), dengan dua nilai
+   berikut di `.env.staging` milik API:
+   - `APP_URL` = alamat dashboard, mis. `https://admin.contoh.id`
+   - `TRUST_PROXY=2` (proxy TLS dan nginx dashboard). Dengan nilai 1, audit log dan pembatas permintaan
+     melihat IP proxy, bukan IP pengguna.
+2. Di repo ini: `docker compose -f docker-compose.staging.yml up -d --build`
+3. Arahkan proxy TLS ke `127.0.0.1:8080`, **bukan** ke port API. HTTPS wajib: cookie sesi bertanda
+   `Secure` di produksi.
+4. Daftarkan webhook Telegram memakai domain yang sama. Rahasia webhook ada di URL-nya; nginx dashboard
+   tidak mencatatnya, pastikan proxy TLS juga tidak.
+
+Pembaruan: `git pull`, lalu ulangi langkah 2. Nama jaringan Docker API bawaannya `ojek-desa-api_default`;
+bila berbeda, isi `API_NETWORK`.
 
 ## Struktur
 

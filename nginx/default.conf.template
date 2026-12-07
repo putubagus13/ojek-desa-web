@@ -1,0 +1,63 @@
+# Variabel ${...} diisi saat container dijalankan; variabel nginx lain dibiarkan.
+map $http_x_forwarded_proto $client_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}
+
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    # Foto driver maksimal 2 MB di API; sisanya ruang untuk pembungkus multipart.
+    client_max_body_size 3m;
+
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    # Lewat variabel supaya nama host API dicari ulang, bukan hanya saat nginx dinyalakan.
+    set $api ${API_UPSTREAM};
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $client_proto;
+
+    location /api/ {
+        proxy_pass $api;
+    }
+
+    location = /health {
+        proxy_pass $api;
+    }
+
+    location /socket.io/ {
+        proxy_pass $api;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $client_proto;
+        proxy_read_timeout 120s;
+    }
+
+    # Rahasia webhook ada di URL: jangan pernah masuk log.
+    location /telegram/webhook/ {
+        access_log off;
+        error_log /dev/null crit;
+        proxy_pass $api;
+    }
+
+    # Nama berkas memuat hash isinya, jadi aman disimpan selamanya.
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        expires max;
+        try_files $uri =404;
+    }
+
+    # Rute dashboard ditangani React; index.html selalu diperiksa ulang supaya rilis baru terpakai.
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        expires -1;
+        try_files $uri /index.html;
+    }
+}

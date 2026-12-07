@@ -1,0 +1,21 @@
+# Dashboard untuk staging, disambungkan ke jaringan Docker milik API.
+# Jalankan API lebih dulu (docker-compose.staging.yml di ojek-desa-api), lalu:
+#
+#   docker compose -f docker-compose.staging.yml up -d --build
+#
+# Port hanya dibuka ke localhost; pasang reverse proxy (TLS) di depannya. Lihat README.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://api:3000}
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:80'
+    networks:
+      - api
+
+networks:
+  api:
+    external: true
+    name: ${API_NETWORK:-ojek-desa-api_default}
