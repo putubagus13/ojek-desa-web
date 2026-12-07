@@ -6,7 +6,7 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S5** frontend (dispatch otomatis). Berikutnya S6: dispatch manual.
+- Status: Sprint **S6** frontend (dispatch manual). Berikutnya S7: laporan, rating, dan audit log.
 
 ## Halaman
 
@@ -48,6 +48,26 @@ bisa dibaca. Koordinator hanya punya panel driver (tanpa nomor telepon), dan lan
 Bila tidak ada yang mengambil setelah ronde ulang, muncul tanda bahaya dan tombol **Kirim ulang ke driver**.
 Order terjadwal dikirim sendiri oleh backend (`dispatch.scheduledLeadMin` menit sebelum jemput), dan detail
 menyebut kapan. Butuh bot Telegram dan Grup Order yang sudah diatur di backend.
+
+## Dispatch manual dan Kunci Dispatch
+
+Hanya OWNER dan ADMIN yang diberi izin di halaman **Akun** (ADMIN juga harus sedang bertugas).
+
+1. Atur PIN 6 angka lewat tombol **Kunci Dispatch** di header (perlu password akun). Di HP tombolnya berupa ikon kunci.
+2. Di detail order pilih aksinya. Setiap aksi meminta alasan, dan PIN bila kunci belum terbuka.
+
+| Keadaan order                                 | Aksi                         |
+| --------------------------------------------- | ---------------------------- |
+| Dikonfirmasi, atau mencari driver tanpa ronde | **Pilih driver**             |
+| Ronde otomatis sedang berjalan                | **Ambil alih**               |
+| Dapat driver atau menuju jemput               | **Ganti driver**             |
+| Sudah ada driver                              | **Ubah status** satu langkah |
+
+Kunci tetap terbuka selama `auth.elevationMinutes` (bawaan 10 menit) dan tertutup bila halaman dimuat ulang.
+Lima kali salah PIN memblokirnya 15 menit; OWNER mendapat pemberitahuan dan bisa mereset PIN di **Akun**.
+
+**Mode dispatch** (OWNER, di **Pengaturan → Dispatch & driver**) hanya menentukan tombol utama di order.
+Banner muncul saat mode Manual atau bot bermasalah; sistem tidak pernah berpindah mode sendiri.
 
 ## Mengaktifkan driver
 
@@ -141,6 +161,7 @@ src/
   tidak menampilkan nama admin lama sambil memakai sesi admin baru.
 - Penjaga rute hanya mengatur tampilan; hak akses ditegakkan backend.
 - Untuk endpoint bertanda _elevation_, panggil dengan `{ elevated: true }`; header `X-Elevation-Token`
-  tidak dikirim ke endpoint lain.
+  tidak dikirim ke endpoint lain. Aksinya dibuat dengan `ElevatedButton` dan `ElevationDialog`
+  (`src/features/elevation`).
 - Setiap galat berbentuk `ApiError { code, message, status, details }`. Aksi yang gagal otomatis
   menampilkan `message` sebagai toast.

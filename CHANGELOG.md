@@ -5,7 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 sampai S5 frontend: login, shift, akun, data master, tarif, customer, order, driver, dan dispatch otomatis.
+Sprint S1 sampai S6 frontend: login, shift, akun, data master, tarif, customer, order, driver, serta dispatch otomatis dan manual.
 
 ### Changed
 
@@ -21,6 +21,9 @@ Sprint S1 sampai S5 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Added
 
+- **Kunci Dispatch** (FR-AUTH-06 s.d. 08): atur PIN sendiri dari header, OWNER mereset PIN akun lain, dan pemberitahuan bila kunci terblokir.
+- **Dispatch manual** (FR-DSP-04 s.d. 07): pilih driver dari kandidat terurut, ambil alih, ganti driver, dan ubah status atas nama driver, dengan alasan dan PIN.
+- **Mode dispatch dan kesehatan bot** (FR-DSP-01, 02, 08, 09): ubah mode (OWNER), banner, dan tombol utama mengikuti mode.
 - **Kirim ke driver** (FR-DSP-03): dari detail order, termasuk kirim ulang bila tidak ada yang mengambil.
 - **Ronde berjalan** (FR-RT-01): hitung mundur, jumlah peminat, dan tanda ronde ulang di kartu dan detail.
 - **Pemberitahuan dapat driver** dengan tombol Buka, di halaman mana pun.
@@ -46,8 +49,8 @@ Sprint S1 sampai S5 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Belum ada
 
-- Dispatch manual, mode global, dan banner bot (S6), serta rating (S7).
-- Halaman audit log, pengaturan Kunci Dispatch (S6), dan penanda terlambat (menunggu FR-SHF-06 di backend).
+- Laporan, rating, dan halaman audit log (S7).
+- Penanda terlambat (menunggu FR-SHF-06 di backend).
 
 ## [0.1.0] - 2026-12-07
 
