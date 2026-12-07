@@ -132,6 +132,23 @@ describe('foto driver', () => {
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
+  it('foto yang diganti diunduh ulang', async () => {
+    let downloads = 0;
+    openProfile({ photoUrl: PHOTO_PATH });
+    server.use(
+      http.get(apiUrl('/drivers/d-wayan/photo'), () => {
+        downloads += 1;
+        return new HttpResponse(new Uint8Array([downloads]));
+      }),
+      http.post(apiUrl('/drivers/d-wayan/photo'), () => HttpResponse.json({ data: driver() })),
+    );
+    await screen.findByRole('img', { name: 'Foto Wayan' });
+
+    await userEvent.upload(screen.getByLabelText('Unggah foto'), imageFile());
+
+    await vi.waitFor(() => expect(downloads).toBe(2));
+  });
+
   it('menghapus foto setelah konfirmasi', async () => {
     let deleted = false;
     openProfile({ photoUrl: PHOTO_PATH });

@@ -64,22 +64,29 @@ export const useSuspendDriver = () => useDriverAction(suspendDriver);
 /** Link bersifat rahasia: hasilnya dibuang begitu dialog ditutup, tidak disimpan di cache. */
 export const useActivationLink = () => useDriverAction(createActivationLink, 0);
 
-function usePhotoAction<Input>(
-  mutationFn: (input: Input) => Promise<void>,
-  idOf: (input: Input) => string,
-  message: string,
-) {
+/** Alamat foto tidak berubah saat diganti, jadi unduhan ulang harus diminta di sini. */
+export function useUploadPhoto() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn,
-    onSuccess: async (_, input) => {
-      toast.success(message);
-      queryClient.removeQueries({ queryKey: [PHOTO_KEY, idOf(input)] });
-      await queryClient.invalidateQueries({ queryKey: DRIVERS_KEY });
+    mutationFn: uploadDriverPhoto,
+    onSuccess: async (_, { id }) => {
+      toast.success('Foto disimpan');
+      await Promise.all([
+        queryClient.resetQueries({ queryKey: [PHOTO_KEY, id] }),
+        queryClient.invalidateQueries({ queryKey: DRIVERS_KEY }),
+      ]);
     },
   });
 }
 
-export const useUploadPhoto = () =>
-  usePhotoAction(uploadDriverPhoto, (input) => input.id, 'Foto disimpan');
-export const useDeletePhoto = () => usePhotoAction(deleteDriverPhoto, (id) => id, 'Foto dihapus');
+export function useDeletePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteDriverPhoto,
+    onSuccess: async (_, id) => {
+      toast.success('Foto dihapus');
+      await queryClient.invalidateQueries({ queryKey: DRIVERS_KEY });
+      queryClient.removeQueries({ queryKey: [PHOTO_KEY, id] });
+    },
+  });
+}
