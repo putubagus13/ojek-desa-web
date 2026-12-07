@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { parseCoordinates } from './coordinates';
+import { parseKilometres } from './distance.rules';
 
 // Batas mengikuti DTO backend (`zones.dto.ts`).
 const ZONE_CODE_MAX = 4;
@@ -44,3 +45,15 @@ export const landmarkSchema = z.object({
 
 export type LandmarkInput = z.input<typeof landmarkSchema>;
 export type LandmarkValues = z.output<typeof landmarkSchema>;
+
+const kilometres = z.string().transform((text, context) => {
+  const meters = parseKilometres(text);
+  if (meters !== null) return meters;
+  context.addIssue({ code: 'custom', message: 'Isi jarak dalam km, mis. 4,8 (maksimal 1000)' });
+  return z.NEVER;
+});
+
+export const correctionSchema = z.object({ meters: kilometres, bothDirections: z.boolean() });
+
+export type CorrectionInput = z.input<typeof correctionSchema>;
+export type CorrectionValues = z.output<typeof correctionSchema>;

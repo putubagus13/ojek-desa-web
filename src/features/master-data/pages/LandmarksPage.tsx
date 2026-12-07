@@ -2,6 +2,7 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toApiError } from '@/lib/api/errors';
 import { CreateLandmarkDialog } from '../components/CreateLandmarkDialog';
+import { DistancePanel } from '../components/DistancePanel';
 import { LandmarkList } from '../components/LandmarkList';
 import { useLandmarks, useZones } from '../hooks';
 
@@ -23,6 +24,7 @@ function LandmarkContent() {
         <CreateLandmarkDialog />
       </div>
       <LandmarkList landmarks={landmarks.data} />
+      <DistancePanel landmarks={landmarks.data} />
     </>
   );
 }
