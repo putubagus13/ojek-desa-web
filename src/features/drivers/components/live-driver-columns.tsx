@@ -16,8 +16,10 @@ export const liveDriverColumns = (now: number): ColumnDef<LiveDriver>[] => [
     cell: ({ row }) => (
       <>
         <DriverName id={row.original.id} name={row.original.name} />
-        <p className="text-muted-foreground">
-          {row.original.vehicle} · {row.original.plate}
+        {/* Di HP cukup platnya, supaya status dan zona tetap kebagian tempat. */}
+        <p className="whitespace-nowrap text-muted-foreground">
+          <span className="hidden sm:inline">{row.original.vehicle} · </span>
+          {row.original.plate}
         </p>
       </>
     ),
