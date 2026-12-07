@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { SERVICES } from '@/features/tariff/schemas';
 import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -13,7 +14,7 @@ export function OrderCard({ order, timeZone }: { order: Order; timeZone: string 
     <article
       aria-label={`Order ${number}`}
       className={cn(
-        'flex flex-col gap-1 rounded-md border bg-card p-2 text-sm shadow-xs',
+        'relative flex flex-col gap-1 rounded-md border bg-card p-2 text-sm shadow-xs',
         order.alert && 'border-destructive',
       )}
     >
@@ -38,6 +39,12 @@ export function OrderCard({ order, timeZone }: { order: Order; timeZone: string 
           {order.alert.message}
         </p>
       )}
+      {/* Seluruh kartu bisa diklik. */}
+      <Link
+        to={`/orders/${order.id}`}
+        aria-label={`Detail order ${number}`}
+        className="absolute inset-0 rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      />
     </article>
   );
 }

@@ -37,6 +37,16 @@ export function zonedToIso(local: string, timeZone: string): string {
   return new Date(asUtc - offset).toISOString();
 }
 
+/** Kebalikan `zonedToIso`, untuk mengisi isian `datetime-local`. */
+export function isoToZonedLocal(iso: string, timeZone: string): string {
+  const wall = new Intl.DateTimeFormat('sv-SE', {
+    timeZone,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(iso));
+  return wall.replace(' ', 'T');
+}
+
 export const usesFreePoint = (form: Pick<OrderForm, 'pickupId' | 'dropId'>): boolean =>
   form.pickupId === FREE_POINT || form.dropId === FREE_POINT;
 

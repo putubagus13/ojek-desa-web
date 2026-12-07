@@ -7,6 +7,8 @@ type OrderResponse = Schemas['OrderResponseDto'];
 
 export type CreateOrderBody = Schemas['CreateOrderBodyDto'];
 export type OrderDetail = OrderResponse['data'];
+export type UpdateOrderBody = Schemas['UpdateOrderBodyDto'];
+export type OrderEvent = Schemas['OrderEventsResponseDto']['data'][number];
 export type OrderMessage = Schemas['OrderMessagesResponseDto']['data'][number];
 export type Order = ListResponse['data'][number];
 export type OrderQuery = NonNullable<operations['OrdersController_list']['parameters']['query']>;
@@ -36,4 +38,25 @@ export async function fetchOrderMessages(id: string): Promise<OrderMessage[]> {
     `/orders/${id}/messages`,
   );
   return response.data.data;
+}
+
+export async function fetchOrderEvents(id: string): Promise<OrderEvent[]> {
+  const response = await apiClient.get<Schemas['OrderEventsResponseDto']>(`/orders/${id}/events`);
+  return response.data.data;
+}
+
+export async function confirmOrder(id: string): Promise<void> {
+  await apiClient.post(`/orders/${id}/confirm`);
+}
+
+export async function markPrepaid(id: string): Promise<void> {
+  await apiClient.post(`/orders/${id}/mark-prepaid`);
+}
+
+export async function cancelOrder({ id, reason }: { id: string; reason: string }): Promise<void> {
+  await apiClient.post(`/orders/${id}/cancel`, { reason });
+}
+
+export async function updateOrder({ id, ...body }: UpdateOrderBody & { id: string }) {
+  await apiClient.patch(`/orders/${id}`, body);
 }

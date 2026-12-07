@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { mockSignedIn, ownerUser, type User } from './fixtures';
 import { landmark, zone } from './master-data';
-import { order } from './orders';
+import { detail } from './orders';
 import { apiUrl, server } from './server';
 
 export const quoteResult = {
@@ -35,7 +35,7 @@ interface Options {
 /** Semua yang diminta form order; mengembalikan badan `POST /orders` yang diterima. */
 export function mockOrderForm({ user = ownerUser, customers = [], talangan }: Options = {}) {
   const bodies: unknown[] = [];
-  const created = order({ id: 'o-baru', dailyNumber: 28 });
+  const created = detail({ id: 'o-baru', dailyNumber: 28 });
   mockSignedIn(user);
   server.use(
     http.get(apiUrl('/landmarks'), () =>
@@ -56,6 +56,7 @@ export function mockOrderForm({ user = ownerUser, customers = [], talangan }: Op
       return HttpResponse.json({ data: created }, { status: 201 });
     }),
     http.get(apiUrl('/orders/o-baru'), () => HttpResponse.json({ data: created })),
+    http.get(apiUrl('/orders/o-baru/events'), () => HttpResponse.json({ data: [] })),
     http.get(apiUrl('/orders/o-baru/messages'), () =>
       HttpResponse.json({
         data: [{ type: 'CONFIRMATION', title: 'Konfirmasi tarif', text: 'Halo Kak Sari, #028' }],

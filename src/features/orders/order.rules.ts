@@ -60,3 +60,22 @@ export function groupByColumn(orders: readonly Order[]) {
 /** `27` → `#027`, sama seperti di bot dan teks ke customer. */
 export const formatOrderNumber = (dailyNumber: number): string =>
   `#${String(dailyNumber).padStart(3, '0')}`;
+
+const EDITABLE: readonly OrderStatus[] = ['NEW', 'CONFIRMED'];
+const CANCELLABLE: readonly OrderStatus[] = [
+  'NEW',
+  'CONFIRMED',
+  'WAITING_DRIVER',
+  'ASSIGNED',
+  'HEADING_PICKUP',
+];
+
+/** Tombol yang ditawarkan; mengikuti aturan status backend, yang tetap menjadi penentu. */
+export function orderActions({ status, locked }: Pick<Order, 'status' | 'locked'>) {
+  return {
+    confirm: status === 'NEW' && !locked,
+    markPrepaid: locked && EDITABLE.includes(status),
+    edit: EDITABLE.includes(status),
+    cancel: CANCELLABLE.includes(status),
+  };
+}

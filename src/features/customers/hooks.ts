@@ -1,5 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { searchCustomers } from './api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { searchCustomers, updateCustomer } from './api';
 import { toWhatsappDigits } from './phone';
 
 /** Di bawah ini hasilnya terlalu banyak untuk membantu. */
@@ -17,4 +18,15 @@ export function useCustomerLookup(phone: string) {
   const found = digits.length >= MIN_SEARCH_DIGITS ? (query.data ?? []) : [];
   const match = found.find((item) => item.phone === toWhatsappDigits(phone));
   return { match, suggestions: match ? [] : found };
+}
+
+export function useUpdateCustomer() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateCustomer,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['customers'] });
+      toast.success('Data customer disimpan');
+    },
+  });
 }

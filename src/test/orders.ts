@@ -33,6 +33,22 @@ export const order = (overrides: Partial<OrderCard> = {}): OrderCard => ({
   ...overrides,
 });
 
+export type Detail = OrderCard & {
+  cancelReason: string | null;
+  rating: number | null;
+  createdBy: { id: string; name: string };
+  driverPhone: string | null;
+};
+
+export const detail = (overrides: Partial<Detail> = {}): Detail => ({
+  ...order(),
+  cancelReason: null,
+  rating: null,
+  createdBy: { id: 'u-sari', name: 'Sari' },
+  driverPhone: null,
+  ...overrides,
+});
+
 const FINISHED = ['COMPLETED', 'CANCELLED'];
 
 export const pageOf = (data: OrderCard[], total = data.length) =>

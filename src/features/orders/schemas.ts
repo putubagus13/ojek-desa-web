@@ -28,3 +28,7 @@ export const orderFormSchema = (timeZone: string) =>
     }
     return z.NEVER;
   });
+
+export const cancelSchema = z.object({ reason: z.string().trim().min(1, 'Alasan wajib diisi') });
+
+export type CancelValues = z.infer<typeof cancelSchema>;

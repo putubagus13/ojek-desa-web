@@ -3,10 +3,21 @@ import { useCurrentUser } from '@/features/auth/hooks';
 import { useTimeZone } from '@/features/settings/hooks';
 import { useCurrentShift } from '@/features/shifts/hooks';
 import { BOARD_PAGE_SIZE, BOARD_POLL_MS } from '@/lib/constants';
-import { createOrder, fetchOrder, fetchOrderMessages, fetchOrders } from './api';
+import {
+  cancelOrder,
+  confirmOrder,
+  createOrder,
+  fetchOrder,
+  fetchOrderEvents,
+  fetchOrderMessages,
+  fetchOrders,
+  markPrepaid,
+  updateOrder,
+} from './api';
 import { ACTIVE_STATUSES, FINISHED_STATUSES, todayIn } from './order.rules';
 
 export const ORDERS_KEY = ['orders'] as const;
+const CUSTOMER_HISTORY_SIZE = 6;
 
 /** Semua order aktif, ditambah order hari ini yang sudah selesai atau batal. */
 export function useBoardOrders() {
@@ -63,3 +74,32 @@ export function useCanWriteOrders(): boolean | undefined {
   if (shift.isPending) return undefined;
   return shift.data?.userId === user.id;
 }
+
+export function useOrderEvents(id: string) {
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'events', id],
+    queryFn: () => fetchOrderEvents(id),
+  });
+}
+
+/** Order lain milik satu customer (FR-CUS-04), terbaru dulu. */
+export function useCustomerOrders(customerId: string) {
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'customer', customerId],
+    queryFn: () => fetchOrders({ customerId, pageSize: CUSTOMER_HISTORY_SIZE }),
+  });
+}
+
+/** Dimuat ulang juga saat gagal: penolakan biasanya berarti admin lain lebih dulu bertindak. */
+function useOrderAction<Input>(mutationFn: (input: Input) => Promise<void>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ORDERS_KEY }),
+  });
+}
+
+export const useConfirmOrder = () => useOrderAction(confirmOrder);
+export const useMarkPrepaid = () => useOrderAction(markPrepaid);
+export const useCancelOrder = () => useOrderAction(cancelOrder);
+export const useUpdateOrder = () => useOrderAction(updateOrder);
