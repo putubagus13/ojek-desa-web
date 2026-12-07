@@ -6,7 +6,18 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S0** frontend (fondasi). Berikutnya S1: login dan shift.
+- Status: Sprint **S1** frontend (login, shift, akun). Berikutnya S2: data master dan tarif.
+
+## Halaman
+
+| Rute      | Isi                                                                 | Peran        |
+| --------- | ------------------------------------------------------------------- | ------------ |
+| `/login`  | Masuk                                                               | Semua        |
+| `/`       | Papan Order (belum dibangun) dan kartu Status API                   | OWNER, ADMIN |
+| `/shifts` | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa      | OWNER, ADMIN |
+| `/users`  | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual | OWNER        |
+
+Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dibangun (S4).
 
 ## Prasyarat
 
@@ -25,8 +36,12 @@ cp .env.example .env    # opsional; bawaannya sudah http://localhost:3000
 pnpm dev                # http://localhost:5173
 ```
 
+Masuk pertama kali memakai akun OWNER dari seed backend (`SEED_OWNER_USERNAME` dan
+`SEED_OWNER_PASSWORD`). Hanya ADMIN yang bisa memulai shift, jadi buat akunnya di halaman **Akun**.
+
 Beranda menampilkan kartu **Status API** (database, Redis, bot Telegram). Bila muncul galat, pastikan
-backend berjalan dan `APP_URL` backend sama persis dengan alamat dashboard (CORS).
+backend berjalan dan `APP_URL` backend sama persis dengan alamat dashboard (CORS). Port 5173 harus
+kosong: `pnpm dev` berhenti bila port itu dipakai proyek lain.
 
 ## Perintah
 
@@ -70,6 +85,9 @@ src/
   skrip halaman tidak bisa membacanya (ADR-0022).
 - `apiClient` me-refresh sekali saat mendapat `401 UNAUTHORIZED`, lalu mengulang permintaan. Permintaan
   serentak (dan tab lain) berbagi atau mengantre satu refresh.
+- Masuk atau keluar di satu tab diumumkan ke tab lain (`BroadcastChannel`), supaya komputer bersama
+  tidak menampilkan nama admin lama sambil memakai sesi admin baru.
+- Penjaga rute hanya mengatur tampilan; hak akses ditegakkan backend.
 - Untuk endpoint bertanda _elevation_, panggil dengan `{ elevated: true }`; header `X-Elevation-Token`
   tidak dikirim ke endpoint lain.
 - Setiap galat berbentuk `ApiError { code, message, status, details }`. Aksi yang gagal otomatis

@@ -4,6 +4,7 @@ import { RequireSession } from '@/features/auth/components/RequireSession';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
+import { UsersPage } from '@/features/users/pages/UsersPage';
 import { AppLayout } from './AppLayout';
 import { PAGE_ROLES } from './navigation';
 import { NotFoundPage } from './NotFoundPage';
@@ -17,6 +18,10 @@ const pages: RouteObject[] = [
   {
     element: <RequireRole roles={PAGE_ROLES.shifts} />,
     children: [{ path: '/shifts', element: <ShiftsPage /> }],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.users} />,
+    children: [{ path: '/users', element: <UsersPage /> }],
   },
 ];
 

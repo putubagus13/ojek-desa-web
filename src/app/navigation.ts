@@ -4,9 +4,11 @@ import type { Role } from '@/features/auth/api';
 export const PAGE_ROLES = {
   orders: ['OWNER', 'ADMIN'],
   shifts: ['OWNER', 'ADMIN'],
+  users: ['OWNER'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export const NAV_ITEMS: readonly { to: string; label: string; roles: readonly Role[] }[] = [
   { to: '/', label: 'Papan Order', roles: PAGE_ROLES.orders },
   { to: '/shifts', label: 'Shift', roles: PAGE_ROLES.shifts },
+  { to: '/users', label: 'Akun', roles: PAGE_ROLES.users },
 ];
