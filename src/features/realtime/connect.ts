@@ -1,0 +1,87 @@
+import { z } from 'zod';
+import type { RealtimeSocket } from '@/lib/realtime/socket';
+
+const FIRST_RETRY_MS = 1000;
+const MAX_RETRY_MS = 30_000;
+
+/** Event yang mengubah data order (CONTRACT.md, bagian Realtime). */
+const ORDER_EVENTS = [
+  'order.created',
+  'order.updated',
+  'order.status_changed',
+  'alert.raised',
+  'alert.cleared',
+  'dispatch.round_opened',
+  'dispatch.interest_added',
+  'dispatch.assigned',
+  'dispatch.no_driver',
+];
+
+const alertSchema = z.object({ message: z.string() });
+const rejectionSchema = z.object({ data: z.object({ code: z.string() }) });
+
+export interface RealtimeHandlers {
+  refresh: () => Promise<void>;
+  onChange: () => void;
+  onAlert: (message: string) => void;
+  onLost: (lost: boolean) => void;
+}
+
+/**
+ * Setelah diputus (token habis) atau ditolak server, token diperbarui lalu disambung lagi dengan jeda
+ * yang membesar. Mengembalikan fungsi untuk menghentikannya.
+ */
+function reconnector(socket: RealtimeSocket, refresh: () => Promise<void>) {
+  let delay = FIRST_RETRY_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const attempt = async () => {
+    // Gagal pun tetap disambung: server yang menilai, dan jeda berikutnya lebih panjang.
+    await refresh().catch(() => undefined);
+    if (timer !== undefined) socket.connect();
+  };
+  return {
+    schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(() => void attempt(), delay);
+      delay = Math.min(delay * 2, MAX_RETRY_MS);
+    },
+    reset() {
+      delay = FIRST_RETRY_MS;
+    },
+    stop() {
+      clearTimeout(timer);
+      timer = undefined;
+    },
+  };
+}
+
+export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandlers): () => void {
+  const retry = reconnector(socket, handlers.refresh);
+  let stopped = false;
+  const lost = (reason: unknown) => {
+    if (stopped) return;
+    handlers.onLost(true);
+    const rejection = rejectionSchema.safeParse(reason);
+    const forbidden = rejection.success && rejection.data.data.code === 'FORBIDDEN_ROLE';
+    if (!socket.active && !forbidden) retry.schedule();
+  };
+
+  socket.on('connect', () => {
+    retry.reset();
+    handlers.onLost(false);
+    // Event selama terputus tidak diulang server.
+    handlers.onChange();
+  });
+  socket.on('disconnect', lost);
+  socket.on('connect_error', lost);
+  for (const event of ORDER_EVENTS) socket.on(event, () => handlers.onChange());
+  socket.on('alert.raised', (payload) => {
+    const alert = alertSchema.safeParse(payload);
+    if (alert.success) handlers.onAlert(alert.data.message);
+  });
+
+  return () => {
+    stopped = true;
+    retry.stop();
+  };
+}

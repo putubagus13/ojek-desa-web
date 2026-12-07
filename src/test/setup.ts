@@ -2,7 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { useElevationStore } from '@/stores/elevation.store';
 import { useSessionStore } from '@/stores/session.store';
+import { sockets } from './fake-socket';
 import { server } from './server';
+
+// Tidak ada sambungan realtime sungguhan di test.
+vi.mock('@/lib/realtime/socket', () => import('./fake-socket'));
 
 // Test pertama tiap berkas ikut menanggung pemuatan modul; batas bawaan 1 detik membuatnya
 // kadang gagal saat mesin sibuk.
@@ -14,6 +18,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  sockets.length = 0;
   useSessionStore.getState().clear();
   useElevationStore.getState().clear();
 });

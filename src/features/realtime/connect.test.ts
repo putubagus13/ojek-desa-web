@@ -1,0 +1,107 @@
+import { FakeSocket } from '@/test/fake-socket';
+import { connectRealtime } from './connect';
+
+function setup(refresh = vi.fn(() => Promise.resolve())) {
+  const socket = new FakeSocket();
+  const handlers = { refresh, onChange: vi.fn(), onAlert: vi.fn(), onLost: vi.fn() };
+  const stop = connectRealtime(socket, handlers);
+  return { socket, stop, ...handlers };
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe('sambungan realtime', () => {
+  it('memuat ulang setiap tersambung: event saat terputus tidak diulang server', () => {
+    const { socket, onChange, onLost } = setup();
+
+    socket.receive('connect');
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onLost).toHaveBeenLastCalledWith(false);
+  });
+
+  it.each([
+    'order.created',
+    'order.updated',
+    'order.status_changed',
+    'alert.cleared',
+    'dispatch.round_opened',
+    'dispatch.interest_added',
+    'dispatch.assigned',
+    'dispatch.no_driver',
+  ])('%s memuat ulang order', (event) => {
+    const { socket, onChange } = setup();
+
+    socket.receive(event, {});
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('meneruskan pesan alert yang sah saja', () => {
+    const { socket, onAlert } = setup();
+
+    socket.receive('alert.raised', { type: 'NOT_HEADING', message: 'Driver belum berangkat' });
+    socket.receive('alert.raised', { message: 7 });
+
+    expect(onAlert.mock.calls).toEqual([['Driver belum berangkat']]);
+  });
+
+  it('diputus server: perbarui token dulu, baru menyambung lagi', async () => {
+    const { socket, refresh, onLost } = setup();
+
+    socket.drop('disconnect', 'io server disconnect');
+    expect(onLost).toHaveBeenLastCalledWith(true);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(socket.connects).toBe(1);
+  });
+
+  it('gangguan jaringan biasa disambung ulang oleh Socket.IO sendiri', async () => {
+    const { socket, refresh } = setup();
+
+    socket.receive('disconnect', 'transport close');
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(refresh).not.toHaveBeenCalled();
+    expect(socket.connects).toBe(0);
+  });
+
+  it('jeda membesar bila terus ditolak, dan kembali pendek setelah berhasil', async () => {
+    const { socket } = setup(vi.fn(() => Promise.reject(new Error('sesi habis'))));
+    const reject = () => socket.drop('connect_error', { data: { code: 'UNAUTHORIZED' } });
+
+    reject();
+    await vi.advanceTimersByTimeAsync(1000);
+    reject();
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(socket.connects).toBe(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(socket.connects).toBe(2);
+
+    socket.receive('connect');
+    reject();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(socket.connects).toBe(3);
+  });
+
+  it('peran yang tidak diizinkan tidak dicoba lagi', async () => {
+    const { socket } = setup();
+
+    socket.drop('connect_error', { data: { code: 'FORBIDDEN_ROLE' } });
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(socket.connects).toBe(0);
+  });
+
+  it('setelah dihentikan tidak menyambung lagi', async () => {
+    const { socket, stop } = setup();
+
+    socket.drop('disconnect', 'io server disconnect');
+    stop();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(socket.connects).toBe(0);
+  });
+});
