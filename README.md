@@ -6,7 +6,7 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S4** frontend (driver). Berikutnya S5: dispatch otomatis.
+- Status: Sprint **S5** frontend (dispatch otomatis). Berikutnya S6: dispatch manual.
 
 ## Halaman
 
@@ -38,6 +38,16 @@ bisa dibaca. Koordinator hanya punya panel driver (tanpa nomor telepon), dan lan
   dashboard di satu jaringan berbagi jatah itu; naikkan nilainya bila muncul `429 Too Many Requests`.
 - Bila header menampilkan **Realtime terputus**, dashboard sedang mencoba menyambung lagi sendiri.
 - Tanda "sudah disalin" pada teks untuk customer hanya ada di layar dan hilang saat panel ditutup.
+
+## Mengirim order ke driver
+
+1. Buka order yang sudah **dikonfirmasi** (dan tidak menunggu transfer), lalu klik **Kirim ke driver**.
+2. Order diposting ke Grup Order. Kartu dan detail menampilkan sisa waktu dan jumlah peminat.
+3. Saat bot memilih driver, muncul pemberitahuan dengan tombol **Buka**; salin info driver untuk customer.
+
+Bila tidak ada yang mengambil setelah ronde ulang, muncul tanda bahaya dan tombol **Kirim ulang ke driver**.
+Order terjadwal dikirim sendiri oleh backend (`dispatch.scheduledLeadMin` menit sebelum jemput), dan detail
+menyebut kapan. Butuh bot Telegram dan Grup Order yang sudah diatur di backend.
 
 ## Mengaktifkan driver
 

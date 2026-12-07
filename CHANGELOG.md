@@ -5,7 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 sampai S4 frontend: login, shift, akun, data master, tarif, customer, order, dan driver.
+Sprint S1 sampai S5 frontend: login, shift, akun, data master, tarif, customer, order, driver, dan dispatch otomatis.
 
 ### Changed
 
@@ -21,6 +21,10 @@ Sprint S1 sampai S4 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Added
 
+- **Kirim ke driver** (FR-DSP-03): dari detail order, termasuk kirim ulang bila tidak ada yang mengambil.
+- **Ronde berjalan** (FR-RT-01): hitung mundur, jumlah peminat, dan tanda ronde ulang di kartu dan detail.
+- **Pemberitahuan dapat driver** dengan tombol Buka, di halaman mana pun.
+- **Order terjadwal** (FR-ORD-10): detail menyebut kapan order dikirim otomatis.
 - **Panel driver** (FR-DRV-04, 05): status, zona, lama menunggu, order hari ini, saringan status dan zona; berubah sendiri lewat realtime. Koordinator langsung diantar ke sini.
 - **Data driver** (FR-DRV-01): daftar, cari, tambah, ubah, dan foto.
 - **Aktivasi dan status akun** (FR-DRV-02, 03, 06): link dan QR dengan peringatan sebelum tautan lama dilepas, aktifkan, tangguhkan.
@@ -42,7 +46,7 @@ Sprint S1 sampai S4 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Belum ada
 
-- Tombol kirim order ke driver (S5), dispatch manual dan banner bot (S6), serta rating (S7).
+- Dispatch manual, mode global, dan banner bot (S6), serta rating (S7).
 - Halaman audit log, pengaturan Kunci Dispatch (S6), dan penanda terlambat (menunggu FR-SHF-06 di backend).
 
 ## [0.1.0] - 2026-12-07
