@@ -1,9 +1,7 @@
 import type { Order } from '@/features/orders/api';
 import { formatShortTime } from '@/lib/format';
 
-const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60_000;
-const SECONDS_PER_MINUTE = 60;
 
 /** Cermin aturan `POST /orders/:id/dispatch` (FR-DSP-03); backend tetap yang memutuskan. */
 export function dispatchAction(
@@ -12,14 +10,6 @@ export function dispatchAction(
   if (order.locked || order.round) return null;
   if (order.status === 'CONFIRMED') return 'send';
   return order.status === 'WAITING_DRIVER' ? 'resend' : null;
-}
-
-/** Sisa jendela minat dalam `m:ss`; `null` bila sudah habis. */
-export function remainingTime(closesAt: string, now: number): string | null {
-  const seconds = Math.ceil((Date.parse(closesAt) - now) / MS_PER_SECOND);
-  if (seconds <= 0) return null;
-  const rest = String(seconds % SECONDS_PER_MINUTE).padStart(2, '0');
-  return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${rest}`;
 }
 
 export interface ScheduledNotice {

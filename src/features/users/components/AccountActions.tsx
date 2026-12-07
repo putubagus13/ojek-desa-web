@@ -1,10 +1,17 @@
 import { ActionDialog } from '@/components/shared/ActionDialog';
+import { useCurrentUser } from '@/features/auth/hooks';
 import type { Account } from '../api';
 import { EditAccountForm } from './EditAccountForm';
 import { ResetPasswordForm } from './ResetPasswordForm';
+import { ResetPinForm } from './ResetPinForm';
 import { ToggleActiveDialog } from './ToggleActiveDialog';
 
 export function AccountActions({ account }: { account: Account }) {
+  const me = useCurrentUser();
+  // PIN sendiri diganti lewat tombol Kunci Dispatch di header, dengan password.
+  const hasKey =
+    account.role === 'OWNER' || (account.role === 'ADMIN' && account.canManualDispatch);
+
   return (
     // Tanpa wrap: di HP tabel digeser ke samping, bukan barisnya yang meninggi.
     <div className="flex gap-2">
@@ -19,6 +26,16 @@ export function AccountActions({ account }: { account: Account }) {
       >
         {(close) => <ResetPasswordForm accountId={account.id} onDone={close} />}
       </ActionDialog>
+      {hasKey && account.id !== me.id && (
+        <ActionDialog
+          triggerLabel="Reset PIN"
+          triggerVariant="outline"
+          title={`Reset PIN ${account.name}`}
+          description="PIN Kunci Dispatch lama tidak berlaku lagi, dan blokirnya dibuka."
+        >
+          {(close) => <ResetPinForm accountId={account.id} onDone={close} />}
+        </ActionDialog>
+      )}
       {account.role !== 'OWNER' && <ToggleActiveDialog account={account} />}
     </div>
   );

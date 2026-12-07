@@ -1,5 +1,6 @@
+import { remainingTime } from '@/lib/format';
 import { order } from '@/test/orders';
-import { dispatchAction, noticeText, remainingTime, scheduledNotice } from './dispatch.rules';
+import { dispatchAction, noticeText, scheduledNotice } from './dispatch.rules';
 
 const round = { id: 'r-1', attempt: 1, closesAt: '2026-12-07T07:00:30.000Z', interestCount: 0 };
 

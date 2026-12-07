@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { UserMenu } from '@/features/auth/components/UserMenu';
-import { useCurrentUser } from '@/features/auth/hooks';
+import { useCurrentUser, useHasManualPermission } from '@/features/auth/hooks';
+import { DispatchKeyButton } from '@/features/elevation/components/DispatchKeyButton';
 import { useRealtime } from '@/features/realtime/hooks';
 import { ShiftStatusLink } from '@/features/shifts/components/ShiftStatusLink';
 import { MobileNav } from './MobileNav';
@@ -9,6 +10,7 @@ import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
   const { role } = useCurrentUser();
+  const manual = useHasManualPermission();
   const seesShift = (PAGE_ROLES.shifts as readonly string[]).includes(role);
   // Semua peran dashboard tersambung; server yang menyaring event menurut peran.
   const realtimeLost = useRealtime((PAGE_ROLES.drivers as readonly string[]).includes(role));
@@ -31,6 +33,7 @@ export function AppLayout() {
               </span>
             )}
             {seesShift && <ShiftStatusLink />}
+            {manual && <DispatchKeyButton />}
             <UserMenu />
           </div>
         </header>

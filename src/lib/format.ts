@@ -34,3 +34,14 @@ export function formatDuration(totalMinutes: number): string {
   if (hours === 0) return `${minutes} mnt`;
   return minutes === 0 ? `${hours} j` : `${hours} j ${minutes} mnt`;
 }
+
+const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+
+/** Sisa waktu menuju `until` dalam `m:ss`; `null` bila sudah habis. */
+export function remainingTime(until: string, now: number): string | null {
+  const seconds = Math.ceil((Date.parse(until) - now) / MS_PER_SECOND);
+  if (seconds <= 0) return null;
+  const rest = String(seconds % SECONDS_PER_MINUTE).padStart(2, '0');
+  return `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${rest}`;
+}

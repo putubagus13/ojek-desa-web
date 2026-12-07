@@ -71,6 +71,16 @@ describe('realtime di dashboard', () => {
     expect(sockets).toHaveLength(1);
   });
 
+  it('memberi tahu OWNER saat Kunci Dispatch seseorang terblokir (FR-AUTH-08)', async () => {
+    mockSignedIn(ownerUser);
+    renderApp('/');
+    const socket = await connected();
+
+    socket.receive('auth.dispatch_key_locked', { userId: 'u-sari', username: 'sari' });
+
+    expect(await screen.findByText(/Kunci Dispatch sari terblokir/)).toBeInTheDocument();
+  });
+
   it('memberi tahu saat realtime terputus', async () => {
     mockSignedIn(ownerUser);
     renderApp('/');

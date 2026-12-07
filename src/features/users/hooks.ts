@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import {
   createAccount,
   fetchAccounts,
+  resetDispatchKey,
   resetPassword,
   updateAccount,
   type AccountFilter,
@@ -28,3 +29,4 @@ function useAccountAction<Input>(mutationFn: (input: Input) => Promise<void>) {
 export const useCreateAccount = () => useAccountAction(createAccount);
 export const useUpdateAccount = () => useAccountAction(updateAccount);
 export const useResetPassword = () => useAccountAction(resetPassword);
+export const useResetDispatchKey = () => useAccountAction(resetDispatchKey);

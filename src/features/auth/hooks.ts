@@ -7,7 +7,7 @@ import { fetchSession, login, logout, type Session, type User } from './api';
 import { CurrentUserContext } from './current-user';
 import { announceSessionChange, onSessionChange } from './session-channel';
 
-const SESSION_KEY = ['auth', 'session'] as const;
+export const SESSION_KEY = ['auth', 'session'] as const;
 const SESSION_STALE_MS = 60_000;
 
 export type SessionStatus =
@@ -45,6 +45,22 @@ export function useCurrentUser(): User {
   const user = useContext(CurrentUserContext);
   if (!user) throw new Error('useCurrentUser dipakai di luar RequireSession');
   return user;
+}
+
+/** OWNER, atau ADMIN yang diberi izin; aksinya sendiri tetap butuh Kunci Dispatch (PRD 4). */
+export function useHasManualPermission(): boolean {
+  const { role, canManualDispatch } = useCurrentUser();
+  return role === 'OWNER' || (role === 'ADMIN' && canManualDispatch);
+}
+
+/** Apakah PIN sudah diatur dan apakah sedang terblokir. */
+export function useDispatchKeyState() {
+  return useQuery({
+    queryKey: SESSION_KEY,
+    queryFn: fetchSession,
+    staleTime: SESSION_STALE_MS,
+    select: (session) => session.dispatchKey,
+  }).data;
 }
 
 export function useLogin() {

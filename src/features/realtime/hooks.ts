@@ -26,6 +26,10 @@ export function useRealtime(enabled: boolean): boolean {
       onAlert: (message) => toast.warning(message),
       onAssigned: (orderId) =>
         void notifyAssigned(queryClient, orderId, (path) => void navigate(path)),
+      onKeyLocked: (username) =>
+        toast.warning(
+          `Kunci Dispatch ${username} terblokir karena terlalu banyak salah. PIN bisa direset di halaman Akun.`,
+        ),
       onLost: setLost,
     });
     socket.connect();

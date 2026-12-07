@@ -2,8 +2,8 @@ import { TONE_BADGE } from '@/components/shared/tones';
 import type { Order } from '@/features/orders/api';
 import { useNow } from '@/hooks/use-now';
 import { COUNTDOWN_TICK_MS } from '@/lib/constants';
+import { remainingTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { remainingTime } from '../dispatch.rules';
 
 function countdownText(closesAt: string, now: number): string {
   const remaining = remainingTime(closesAt, now);

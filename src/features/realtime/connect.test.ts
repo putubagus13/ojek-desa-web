@@ -9,6 +9,7 @@ function setup(refresh = vi.fn(() => Promise.resolve())) {
     onDriverChange: vi.fn(),
     onAlert: vi.fn(),
     onAssigned: vi.fn(),
+    onKeyLocked: vi.fn(),
     onLost: vi.fn(),
   };
   const stop = connectRealtime(socket, handlers);
@@ -181,5 +182,14 @@ describe('sambungan realtime', () => {
     socket.receive('dispatch.assigned', { salah: true });
 
     expect(onAssigned.mock.calls).toEqual([['o-1']]);
+  });
+
+  it('meneruskan nama akun yang Kunci Dispatch-nya terblokir', () => {
+    const { socket, onKeyLocked } = setup();
+
+    socket.receive('auth.dispatch_key_locked', { userId: 'u-sari', username: 'sari' });
+    socket.receive('auth.dispatch_key_locked', {});
+
+    expect(onKeyLocked.mock.calls).toEqual([['sari']]);
   });
 });

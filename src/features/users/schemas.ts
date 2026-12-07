@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Role } from '@/features/auth/api';
+import { pinSchema } from '@/features/elevation/schemas';
 
 // Batas mengikuti `validation.constants.ts` di backend.
 const USERNAME_MIN = 3;
@@ -52,6 +53,9 @@ export const editAccountSchema = z.object({
 
 export const resetPasswordSchema = z.object({ newPassword: password });
 
+export const resetPinSchema = z.object({ pin: pinSchema });
+
+export type ResetPinValues = z.infer<typeof resetPinSchema>;
 export type CreateAccountValues = z.infer<typeof createAccountSchema>;
 export type EditAccountValues = z.infer<typeof editAccountSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;

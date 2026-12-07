@@ -21,6 +21,7 @@ const DRIVER_EVENTS = ['driver.status_changed', 'driver.updated'];
 
 const alertSchema = z.object({ message: z.string() });
 const assignedSchema = z.object({ orderId: z.string(), decidedBy: z.enum(['BOT', 'ADMIN']) });
+const keyLockedSchema = z.object({ username: z.string() });
 const rejectionSchema = z.object({ data: z.object({ code: z.string() }) });
 
 export interface RealtimeHandlers {
@@ -31,6 +32,8 @@ export interface RealtimeHandlers {
   onAlert: (message: string) => void;
   /** Bot memilihkan driver; pilihan admin sendiri tidak perlu diberitahukan. */
   onAssigned: (orderId: string) => void;
+  /** Hanya OWNER yang menerimanya (FR-AUTH-08). */
+  onKeyLocked: (username: string) => void;
   onLost: (lost: boolean) => void;
 }
 
@@ -90,6 +93,10 @@ function listenForNotices(socket: RealtimeSocket, handlers: RealtimeHandlers): v
   socket.on('dispatch.assigned', (payload) => {
     const assigned = assignedSchema.safeParse(payload);
     if (assigned.data?.decidedBy === 'BOT') handlers.onAssigned(assigned.data.orderId);
+  });
+  socket.on('auth.dispatch_key_locked', (payload) => {
+    const locked = keyLockedSchema.safeParse(payload);
+    if (locked.success) handlers.onKeyLocked(locked.data.username);
   });
 }
 

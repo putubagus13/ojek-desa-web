@@ -33,3 +33,8 @@ export async function updateAccount(
 export async function resetPassword(input: { id: string; newPassword: string }): Promise<void> {
   await apiClient.post(`/users/${input.id}/reset-password`, { newPassword: input.newPassword });
 }
+
+/** OWNER mengatur PIN Kunci Dispatch akun lain; sekaligus membuka blokirnya. */
+export async function resetDispatchKey(input: { id: string; pin: string }): Promise<void> {
+  await apiClient.put(`/users/${input.id}/dispatch-key`, { pin: input.pin });
+}

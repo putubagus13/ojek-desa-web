@@ -192,4 +192,34 @@ describe('halaman akun', () => {
     // Backend menolak perubahan peran akun OWNER, jadi hanya nama yang boleh terkirim.
     await vi.waitFor(() => expect(bodies).toEqual([{ name: 'Pak Owner' }]));
   });
+
+  it('OWNER mereset PIN Kunci Dispatch akun lain yang berizin', async () => {
+    mockAccounts([ownerAccount, account({ canManualDispatch: true })]);
+    const bodies: unknown[] = [];
+    server.use(
+      http.put(apiUrl('/users/u-sari/dispatch-key'), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ data: { set: true, lockedUntil: null } });
+      }),
+    );
+    renderApp('/users');
+    const dialog = await openDialog(
+      within(await rowOf('sari')).getByRole('button', { name: 'Reset PIN' }),
+    );
+
+    await userEvent.type(within(dialog).getByLabelText('PIN baru'), '483920');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Simpan PIN' }));
+
+    expect(await screen.findByText('PIN diganti')).toBeInTheDocument();
+    expect(bodies).toEqual([{ pin: '483920' }]);
+    // PIN sendiri diganti lewat header, dengan password.
+    expect(within(await rowOf('owner')).queryByRole('button', { name: 'Reset PIN' })).toBeNull();
+  });
+
+  it('akun tanpa izin dispatch manual tidak punya PIN untuk direset', async () => {
+    mockAccounts();
+    renderApp('/users');
+
+    expect(within(await rowOf('sari')).queryByRole('button', { name: 'Reset PIN' })).toBeNull();
+  });
 });
