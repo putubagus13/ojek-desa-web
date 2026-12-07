@@ -5,10 +5,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 sampai S3 frontend: login, shift, akun, data master, tarif, customer, dan order.
+Sprint S1 sampai S4 frontend: login, shift, akun, data master, tarif, customer, order, dan driver.
 
 ### Added
 
+- **Panel driver** (FR-DRV-04, 05): status, zona, lama menunggu, order hari ini, saringan status dan zona; berubah sendiri lewat realtime. Koordinator langsung diantar ke sini.
+- **Data driver** (FR-DRV-01): daftar, cari, tambah, ubah, dan foto.
+- **Aktivasi dan status akun** (FR-DRV-02, 03, 06): link dan QR dengan peringatan sebelum tautan lama dilepas, aktifkan, tangguhkan.
+- Riwayat order di profil driver (butuh API dengan filter `driverId`).
 - **Papan Order** (FR-ORD-09): kolom per status, timer, dan tanda bahaya; semua order aktif ditambah yang selesai atau batal dari order hari ini.
 - **Order cepat** (FR-ORD-01, FR-CUS-01, 02): customer dikenali dari nomor WA, tarif langsung terhitung, titik patokan atau titik bebas, titip belanja, dan jadwal jemput.
 - **Detail order** (FR-ORD-04 s.d. 07, FR-CUS-03, 04): konfirmasi, transfer diterima, ubah, batal dengan alasan, teks siap salin, riwayat, dan data customer.

@@ -6,7 +6,7 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S3** frontend (customer dan order). Berikutnya S4: panel driver.
+- Status: Sprint **S4** frontend (driver). Berikutnya S5: dispatch otomatis.
 
 ## Halaman
 
@@ -16,6 +16,9 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 | `/`                 | Papan Order per status dan kartu Status API                               | OWNER, ADMIN |
 | `/orders/new`       | Panel order cepat di atas papan                                           | OWNER, ADMIN |
 | `/orders/:id`       | Panel detail: aksi, teks untuk disalin, riwayat, data customer            | OWNER, ADMIN |
+| `/drivers`          | Panel driver realtime: status, zona, lama menunggu, order hari ini        | Semua peran  |
+| `/drivers/manage`   | Semua driver: cari, saring status akun, tambah (OWNER)                    | OWNER, ADMIN |
+| `/drivers/:id`      | Profil: data, foto, link aktivasi dan QR, status akun, riwayat order      | OWNER, ADMIN |
 | `/shifts`           | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa            | OWNER, ADMIN |
 | `/master/zones`     | Zona dan zona tetangga                                                    | OWNER        |
 | `/master/landmarks` | Patokan (klik peta atau tempel koordinat), hitung ulang dan koreksi jarak | OWNER        |
@@ -23,7 +26,7 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 | `/users`            | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual       | OWNER        |
 
 ADMIN hanya bisa membuat dan mengubah order saat shift-nya aktif; di luar itu papan dan detail tetap
-bisa dibaca. Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dibangun (S4).
+bisa dibaca. Koordinator hanya punya panel driver (tanpa nomor telepon), dan langsung diantar ke sana.
 
 ## Papan order dan realtime
 
@@ -35,6 +38,15 @@ bisa dibaca. Koordinator sudah bisa masuk, tetapi belum punya halaman sampai pan
   dashboard di satu jaringan berbagi jatah itu; naikkan nilainya bila muncul `429 Too Many Requests`.
 - Bila header menampilkan **Realtime terputus**, dashboard sedang mencoba menyambung lagi sendiri.
 - Tanda "sudah disalin" pada teks untuk customer hanya ada di layar dan hilang saat panel ditutup.
+
+## Mengaktifkan driver
+
+1. **Driver → Semua driver → Tambah driver** (OWNER).
+2. Di profilnya, **Buat link aktivasi**. Driver memindai QR atau membuka link di HP-nya, lalu menekan **Start**.
+3. Klik **Aktifkan**. Setelah itu driver bisa menekan ON di bot dan muncul di panel sebagai siap.
+
+Link aktivasi rahasia, sekali pakai, dan tidak bisa ditampilkan lagi setelah dialog ditutup. Membuat link
+baru langsung melepas tautan Telegram yang lama. Butuh bot Telegram yang aktif di backend.
 
 ## Prasyarat
 
