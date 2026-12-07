@@ -12,7 +12,7 @@ export function RangeFields({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <DateField
           label="Dari"
           value={range.from}

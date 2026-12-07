@@ -24,11 +24,11 @@ export function AuditFilters({ filter, actors, onChange }: AuditFiltersProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
         <FormField id="audit-actor" label="Akun">
           <Select
             id="audit-actor"
-            className="w-44 bg-card"
+            className="w-full bg-card sm:w-44"
             options={actorOptions}
             value={filter.userId}
             onChange={(userId) => onChange({ userId })}
@@ -37,7 +37,7 @@ export function AuditFilters({ filter, actors, onChange }: AuditFiltersProps) {
         <FormField id="audit-entity" label="Jenis data">
           <Select
             id="audit-entity"
-            className="w-44 bg-card"
+            className="w-full bg-card sm:w-44"
             options={entityOptions}
             value={filter.entity}
             onChange={(entity) => onChange({ entity })}

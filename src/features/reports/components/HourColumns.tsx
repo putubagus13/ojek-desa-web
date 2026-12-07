@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import type { DailyReport } from '../api';
 import { hourLabel } from './hour-label';
 
@@ -15,10 +16,16 @@ export function HourColumns({ hours }: { hours: DailyReport['byHour'] }) {
         {hours.map(({ hour, orders }) => (
           <div key={hour} className="group relative flex h-full flex-1 items-end">
             <div
-              className="w-full rounded-t-sm bg-primary group-hover:bg-primary/70"
+              className="w-full rounded-t-[4px] bg-primary group-hover:bg-primary/70"
               style={{ height: `${(orders / max) * 100}%` }}
             />
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 rounded-md border bg-card px-2 py-1 text-xs whitespace-nowrap shadow-md group-hover:block">
+            <span
+              className={cn(
+                'pointer-events-none absolute bottom-full z-10 hidden rounded-md border bg-card px-2 py-1 text-xs whitespace-nowrap shadow-md group-hover:block',
+                // Membuka ke arah dalam supaya tidak keluar layar di jam-jam tepi.
+                hour < hours.length / 2 ? 'left-0' : 'right-0',
+              )}
+            >
               {hourLabel(hour)} · {orders} order
             </span>
           </div>

@@ -26,7 +26,7 @@ export function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
                 <div className="flex items-center gap-2">
                   <span aria-hidden className="flex-1">
                     <span
-                      className="block h-3 rounded-r-sm bg-primary"
+                      className="block h-3 rounded-r-[4px] bg-primary"
                       style={{ width: `${(row.value / max) * 100}%` }}
                     />
                   </span>

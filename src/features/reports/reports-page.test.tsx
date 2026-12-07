@@ -163,5 +163,7 @@ describe('laporan driver dan shift (FR-RPT-02, 03)', () => {
     expect(row).toHaveTextContent('3');
     expect(row).toHaveTextContent('—');
     expect(screen.getByText(/lebih dari 5 menit/)).toBeInTheDocument();
+    // Di HP dua kolom disembunyikan; isinya dirangkum di bawah nama.
+    expect(row).toHaveTextContent('Dikonfirmasi 10 · rata-rata —');
   });
 });

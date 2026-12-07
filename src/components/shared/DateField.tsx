@@ -16,7 +16,7 @@ export function DateField({ label, value, onChange }: DateFieldProps) {
       <Input
         id={id}
         type="date"
-        className="w-44 bg-card"
+        className="w-full bg-card sm:w-44"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
