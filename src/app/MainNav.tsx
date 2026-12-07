@@ -7,7 +7,7 @@ export function MainNav() {
   const { role } = useCurrentUser();
 
   return (
-    <nav aria-label="Menu utama" className="flex gap-1">
+    <nav aria-label="Menu utama" className="flex flex-wrap gap-1">
       {NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) => (
         <NavLink
           key={item.to}

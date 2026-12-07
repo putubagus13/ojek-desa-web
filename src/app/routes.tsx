@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { RequireRole } from '@/features/auth/components/RequireRole';
 import { RequireSession } from '@/features/auth/components/RequireSession';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { ZonesPage } from '@/features/master-data/pages/ZonesPage';
 import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
@@ -18,6 +19,10 @@ const pages: RouteObject[] = [
   {
     element: <RequireRole roles={PAGE_ROLES.shifts} />,
     children: [{ path: '/shifts', element: <ShiftsPage /> }],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.masterData} />,
+    children: [{ path: '/master/zones', element: <ZonesPage /> }],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.users} />,
