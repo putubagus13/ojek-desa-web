@@ -5,10 +5,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 frontend: login, shift, dan akun.
+Sprint S1 dan S2 frontend: login, shift, akun, data master, dan tarif.
 
 ### Added
 
+- Halaman **Zona** (FR-MST-01): tambah, ubah, hapus, dan zona tetangga.
+- Halaman **Patokan** (FR-MST-02 s.d. 04): titik lewat klik peta atau tempel koordinat, hitung ulang jarak, daftar pasangan yang tak terhubung, dan koreksi manual bertanda.
+- Halaman **Pengaturan** (FR-TRF-01, 02): tabel tarif per km, simulasi tarif, serta pengaturan dispatch, tanda bahaya, driver, jam layanan, dan zona waktu. Hanya nilai yang berubah yang dikirim.
+- Pustaka dari stack PRD: leaflet dan react-leaflet (dimuat terpisah bersama halaman Patokan).
 - Masuk dan keluar (FR-AUTH-01, 02), pemulihan sesi setelah muat ulang, kembali ke halaman semula, dan sinkronisasi masuk/keluar antar tab. Keluar yang gagal karena jaringan tidak dianggap berhasil.
 - Menu dan penjaga rute menurut peran, serta penanda status shift di header (FR-AUTH-03).
 - Halaman **Shift** (FR-SHF-01 s.d. 05): mulai dan akhiri shift dengan catatan serah terima, tandai catatan dibaca, riwayat, dan tutup paksa oleh OWNER. Waktu ditampilkan menurut `app.timezone`.

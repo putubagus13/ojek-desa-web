@@ -6,16 +6,19 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S1** frontend (login, shift, akun). Berikutnya S2: data master dan tarif.
+- Status: Sprint **S2** frontend (zona, patokan, jarak, tarif). Berikutnya S3: customer dan order.
 
 ## Halaman
 
-| Rute      | Isi                                                                 | Peran        |
-| --------- | ------------------------------------------------------------------- | ------------ |
-| `/login`  | Masuk                                                               | Semua        |
-| `/`       | Papan Order (belum dibangun) dan kartu Status API                   | OWNER, ADMIN |
-| `/shifts` | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa      | OWNER, ADMIN |
-| `/users`  | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual | OWNER        |
+| Rute                | Isi                                                                       | Peran        |
+| ------------------- | ------------------------------------------------------------------------- | ------------ |
+| `/login`            | Masuk                                                                     | Semua        |
+| `/`                 | Papan Order (belum dibangun) dan kartu Status API                         | OWNER, ADMIN |
+| `/shifts`           | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa            | OWNER, ADMIN |
+| `/master/zones`     | Zona dan zona tetangga                                                    | OWNER        |
+| `/master/landmarks` | Patokan (klik peta atau tempel koordinat), hitung ulang dan koreksi jarak | OWNER        |
+| `/settings`         | Tabel tarif per km, simulasi tarif, dispatch, jam layanan, zona waktu     | OWNER        |
+| `/users`            | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual       | OWNER        |
 
 Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dibangun (S4).
 
@@ -78,6 +81,12 @@ src/
 ├─ stores/       # sesi dan elevation token (Zustand, hanya di memori)
 └─ test/         # setup Vitest dan server MSW
 ```
+
+## Layanan luar
+
+- Peta di halaman Patokan memuat ubin dari `tile.openstreetmap.org`, jadi butuh internet.
+- **Hitung ulang jarak** dikerjakan backend, yang mengirim koordinat patokan ke server routing
+  (`ROUTING_BASE_URL` di API; bawaannya server OSRM publik).
 
 ## Sesi dan akses API
 
