@@ -1,0 +1,6 @@
+dist/
+node_modules/
+coverage/
+pnpm-lock.yaml
+CLAUDE.md
+src/lib/api/schema.d.ts
