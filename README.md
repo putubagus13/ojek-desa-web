@@ -6,21 +6,35 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S2** frontend (zona, patokan, jarak, tarif). Berikutnya S3: customer dan order.
+- Status: Sprint **S3** frontend (customer dan order). Berikutnya S4: panel driver.
 
 ## Halaman
 
 | Rute                | Isi                                                                       | Peran        |
 | ------------------- | ------------------------------------------------------------------------- | ------------ |
 | `/login`            | Masuk                                                                     | Semua        |
-| `/`                 | Papan Order (belum dibangun) dan kartu Status API                         | OWNER, ADMIN |
+| `/`                 | Papan Order per status dan kartu Status API                               | OWNER, ADMIN |
+| `/orders/new`       | Panel order cepat di atas papan                                           | OWNER, ADMIN |
+| `/orders/:id`       | Panel detail: aksi, teks untuk disalin, riwayat, data customer            | OWNER, ADMIN |
 | `/shifts`           | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa            | OWNER, ADMIN |
 | `/master/zones`     | Zona dan zona tetangga                                                    | OWNER        |
 | `/master/landmarks` | Patokan (klik peta atau tempel koordinat), hitung ulang dan koreksi jarak | OWNER        |
 | `/settings`         | Tabel tarif per km, simulasi tarif, dispatch, jam layanan, zona waktu     | OWNER        |
 | `/users`            | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual       | OWNER        |
 
-Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dibangun (S4).
+ADMIN hanya bisa membuat dan mengubah order saat shift-nya aktif; di luar itu papan dan detail tetap
+bisa dibaca. Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dibangun (S4).
+
+## Papan order dan realtime
+
+- Papan memuat semua order aktif, ditambah order selesai atau batal **yang dibuat hari ini** (menurut
+  `app.timezone`).
+- Perubahan datang lewat Socket.IO namespace `/realtime`; event hanya memicu pemuatan ulang data, dan
+  event yang berdekatan digabung menjadi satu kali muat. Papan juga memuat ulang berkala sebagai cadangan.
+- API membatasi permintaan per alamat IP (`RATE_LIMIT_PER_MINUTE`, bawaan 120 per endpoint). Beberapa
+  dashboard di satu jaringan berbagi jatah itu; naikkan nilainya bila muncul `429 Too Many Requests`.
+- Bila header menampilkan **Realtime terputus**, dashboard sedang mencoba menyambung lagi sendiri.
+- Tanda "sudah disalin" pada teks untuk customer hanya ada di layar dan hilang saat panel ditutup.
 
 ## Prasyarat
 

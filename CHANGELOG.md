@@ -5,10 +5,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 dan S2 frontend: login, shift, akun, data master, dan tarif.
+Sprint S1 sampai S3 frontend: login, shift, akun, data master, tarif, customer, dan order.
 
 ### Added
 
+- **Papan Order** (FR-ORD-09): kolom per status, timer, dan tanda bahaya; semua order aktif ditambah yang selesai atau batal dari order hari ini.
+- **Order cepat** (FR-ORD-01, FR-CUS-01, 02): customer dikenali dari nomor WA, tarif langsung terhitung, titik patokan atau titik bebas, titip belanja, dan jadwal jemput.
+- **Detail order** (FR-ORD-04 s.d. 07, FR-CUS-03, 04): konfirmasi, transfer diterima, ubah, batal dengan alasan, teks siap salin, riwayat, dan data customer.
+- **Realtime** (FR-RT-01): papan dan detail berubah sendiri, menyambung ulang saat sesi diperbarui, dan memberi tanda bila terputus.
+- Pustaka dari stack PRD: socket.io-client.
 - Halaman **Zona** (FR-MST-01): tambah, ubah, hapus, dan zona tetangga.
 - Halaman **Patokan** (FR-MST-02 s.d. 04): titik lewat klik peta atau tempel koordinat, hitung ulang jarak, daftar pasangan yang tak terhubung, dan koreksi manual bertanda.
 - Halaman **Pengaturan** (FR-TRF-01, 02): tabel tarif per km, simulasi tarif, serta pengaturan dispatch, tanda bahaya, driver, jam layanan, dan zona waktu. Hanya nilai yang berubah yang dikirim.
@@ -21,6 +26,7 @@ Sprint S1 dan S2 frontend: login, shift, akun, data master, dan tarif.
 
 ### Belum ada
 
+- Tombol kirim order ke driver (S5), dispatch manual dan banner bot (S6), serta rating (S7).
 - Halaman audit log, pengaturan Kunci Dispatch (S6), dan penanda terlambat (menunggu FR-SHF-06 di backend).
 
 ## [0.1.0] - 2026-12-07
