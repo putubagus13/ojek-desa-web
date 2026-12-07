@@ -51,11 +51,18 @@ function neighbourOf(tabs: Tab[], active: string | undefined, key: string): Tab 
   return tabs[(index + step + tabs.length) % tabs.length];
 }
 
+interface TabsProps {
+  label: string;
+  tabs: Tab[];
+  /** Hanya pasang isi tab yang dipilih; isinya tidak boleh menyimpan state sendiri. */
+  activeOnly?: boolean;
+}
+
 /**
- * Tab di dalam satu halaman. Panel yang tidak dipilih hanya disembunyikan, supaya isian yang
- * belum disimpan tidak hilang saat berpindah tab.
+ * Tab di dalam satu halaman. Secara bawaan panel yang tidak dipilih hanya disembunyikan, supaya
+ * isian yang belum disimpan tidak hilang saat berpindah tab.
  */
-export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
+export function Tabs({ label, tabs, activeOnly = false }: TabsProps) {
   const [active, setActive] = useState(tabs[0]?.id);
   const base = useId();
   const idsOf = (tab: Tab) => ({
@@ -86,7 +93,7 @@ export function Tabs({ label, tabs }: { label: string; tabs: Tab[] }) {
       </div>
       {tabs.map((tab) => (
         <TabPanel key={tab.id} ids={idsOf(tab)} selected={tab.id === active}>
-          {tab.content}
+          {activeOnly && tab.id !== active ? null : tab.content}
         </TabPanel>
       ))}
     </>
