@@ -1,5 +1,5 @@
 import { KAJA, KELOD, liveDriver } from '@/test/drivers';
-import { filterDrivers, waitingMinutes, zoneOptions } from './driver.rules';
+import { countByStatus, filterDrivers, waitingMinutes, zoneOptions } from './driver.rules';
 
 const wayan = liveDriver();
 const made = liveDriver({ id: 'd-made', workStatus: 'BUSY', zone: KELOD, readySince: null });
@@ -19,6 +19,18 @@ describe('saringan panel driver', () => {
 
   it('pilihan zona berasal dari driver yang ada, sekali per zona, urut kode', () => {
     expect(zoneOptions([made, wayan, nyoman, wayan])).toEqual([KAJA, KELOD]);
+  });
+});
+
+describe('ringkasan status', () => {
+  it('menghitung setiap status, termasuk yang kosong', () => {
+    expect(countByStatus([wayan, made, nyoman, wayan])).toEqual({
+      READY: 2,
+      BUSY: 1,
+      BREAK: 0,
+      UNRESPONSIVE: 0,
+      OFF: 1,
+    });
   });
 });
 

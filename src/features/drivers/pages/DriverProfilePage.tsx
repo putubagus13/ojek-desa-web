@@ -1,32 +1,29 @@
 import { Link, useParams } from 'react-router';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { Page } from '@/components/shared/Page';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { DriverOrderHistory } from '@/features/orders/components/DriverOrderHistory';
 import { toApiError } from '@/lib/api/errors';
+import { cn } from '@/lib/utils';
 import type { Driver } from '../api';
 import { AccountPanel } from '../components/AccountPanel';
-import { DriverPhoto } from '../components/DriverPhoto';
+import { DriverHeader } from '../components/DriverHeader';
 import { DriverSummary } from '../components/DriverSummary';
-import { PhotoActions } from '../components/PhotoActions';
 import { useDriver } from '../hooks';
 
 function DriverProfile({ driver }: { driver: Driver }) {
   const { role } = useCurrentUser();
   const isOwner = role === 'OWNER';
-  const hasPhoto = driver.photoUrl !== null;
 
   return (
     <>
-      <h1 className="text-xl font-semibold">{driver.name}</h1>
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex flex-col items-start gap-2">
-          <DriverPhoto id={driver.id} name={driver.name} hasPhoto={hasPhoto} />
-          {isOwner && <PhotoActions id={driver.id} hasPhoto={hasPhoto} />}
-        </div>
+      <DriverHeader driver={driver} canEdit={isOwner} />
+      <div className={cn('grid gap-6', isOwner && 'lg:grid-cols-2')}>
         <DriverSummary driver={driver} canEdit={isOwner} />
+        {isOwner && <AccountPanel driver={driver} />}
       </div>
-      {isOwner && <AccountPanel driver={driver} />}
       <DriverOrderHistory driverId={driver.id} />
     </>
   );
@@ -35,12 +32,14 @@ function DriverProfile({ driver }: { driver: Driver }) {
 export function DriverProfilePage() {
   const { id = '' } = useParams();
   const driver = useDriver(id);
+  const back = (
+    <Link to="/drivers/manage" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+      Semua driver
+    </Link>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link to="/drivers/manage" className="text-sm text-muted-foreground underline">
-        Semua driver
-      </Link>
+    <Page title={driver.data?.name ?? 'Profil driver'} actions={back}>
       {driver.isError && !driver.data && (
         <ErrorState
           message={toApiError(driver.error).message}
@@ -49,6 +48,6 @@ export function DriverProfilePage() {
       )}
       {driver.isPending && <Skeleton className="h-40 w-full" />}
       {driver.data && <DriverProfile driver={driver.data} />}
-    </div>
+    </Page>
   );
 }

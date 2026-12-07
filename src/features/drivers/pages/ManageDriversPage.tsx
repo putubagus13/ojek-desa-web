@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Page } from '@/components/shared/Page';
 import { useCurrentUser } from '@/features/auth/hooks';
 import type { AccountFilter } from '../api';
 import { AddDriverButton } from '../components/AddDriverButton';
@@ -11,14 +12,10 @@ export function ManageDriversPage() {
   const [filter, setFilter] = useState<AccountFilter>({ page: 1, q: '', accountStatus: '' });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Driver</h1>
-        {role === 'OWNER' && <AddDriverButton />}
-      </div>
+    <Page title="Driver" actions={role === 'OWNER' && <AddDriverButton />}>
       <DriverTabs />
       <DriverSearch filter={filter} onChange={setFilter} />
       <DriverList filter={filter} onPageChange={(page) => setFilter({ ...filter, page })} />
-    </div>
+    </Page>
   );
 }

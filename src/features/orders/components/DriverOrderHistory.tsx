@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { Pagination } from '@/components/shared/Pagination';
+import { SectionCard } from '@/components/shared/SectionCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTimeZone } from '@/features/settings/hooks';
 import { toApiError } from '@/lib/api/errors';
@@ -14,8 +15,7 @@ export function DriverOrderHistory({ driverId }: { driverId: string }) {
   const timeZone = useTimeZone();
 
   return (
-    <section aria-label="Riwayat order" className="flex flex-col gap-2">
-      <h2 className="font-semibold">Riwayat order</h2>
+    <SectionCard title="Riwayat order">
       {orders.isError && !orders.data && (
         <ErrorState
           message={toApiError(orders.error).message}
@@ -31,6 +31,6 @@ export function DriverOrderHistory({ driverId }: { driverId: string }) {
         totalPages={Math.ceil((orders.data?.total ?? 0) / PAGE_SIZE)}
         onChange={setPage}
       />
-    </section>
+    </SectionCard>
   );
 }

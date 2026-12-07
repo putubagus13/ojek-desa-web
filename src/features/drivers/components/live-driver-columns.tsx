@@ -1,8 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { formatDuration } from '@/lib/format';
 import type { LiveDriver } from '../api';
-import { waitingMinutes, WORK_STATUS_LABEL } from '../driver.rules';
+import { waitingMinutes } from '../driver.rules';
 import { DriverName } from './DriverName';
+import { WorkStatusBadge } from './WorkStatusBadge';
 
 const zoneText = ({ zone, headingToZone }: LiveDriver): string => {
   if (!zone) return '–';
@@ -24,7 +25,7 @@ export const liveDriverColumns = (now: number): ColumnDef<LiveDriver>[] => [
       </>
     ),
   },
-  { header: 'Status', cell: ({ row }) => WORK_STATUS_LABEL[row.original.workStatus] },
+  { header: 'Status', cell: ({ row }) => <WorkStatusBadge status={row.original.workStatus} /> },
   { header: 'Zona', cell: ({ row }) => zoneText(row.original) },
   {
     header: 'Menunggu',

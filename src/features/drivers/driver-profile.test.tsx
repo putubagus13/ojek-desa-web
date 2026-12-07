@@ -35,7 +35,9 @@ describe('profil driver', () => {
     expect(data).toHaveTextContent('6281234567890');
     expect(data).toHaveTextContent('Honda Beat');
     expect(data).toHaveTextContent('DK 1234 AB');
-    expect(data).toHaveTextContent('Aktif');
+    const summary = screen.getByRole('region', { name: 'Ringkasan driver' });
+    expect(summary).toHaveTextContent('Aktif');
+    expect(summary).toHaveTextContent('Tidak bertugas');
   });
 
   it('OWNER mengubah data driver', async () => {

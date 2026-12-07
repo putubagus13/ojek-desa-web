@@ -1,3 +1,4 @@
+import type { Tone } from '@/components/shared/tones';
 import type { Driver, LiveDriver } from './api';
 
 export type WorkStatus = LiveDriver['workStatus'];
@@ -19,6 +20,29 @@ export const ACCOUNT_STATUS_LABEL: Record<Driver['accountStatus'], string> = {
   INACTIVE: 'Nonaktif',
   ON_LEAVE: 'Cuti',
 };
+
+export const WORK_STATUS_TONE: Record<WorkStatus, Tone> = {
+  READY: 'success',
+  BUSY: 'info',
+  BREAK: 'warning',
+  UNRESPONSIVE: 'danger',
+  OFF: 'neutral',
+};
+
+export const ACCOUNT_STATUS_TONE: Record<Driver['accountStatus'], Tone> = {
+  PENDING_ACTIVATION: 'neutral',
+  LINKED: 'warning',
+  ACTIVE: 'success',
+  SUSPENDED: 'danger',
+  INACTIVE: 'neutral',
+  ON_LEAVE: 'warning',
+};
+
+export function countByStatus(drivers: LiveDriver[]): Record<WorkStatus, number> {
+  const counts = { READY: 0, BUSY: 0, BREAK: 0, UNRESPONSIVE: 0, OFF: 0 };
+  for (const driver of drivers) counts[driver.workStatus] += 1;
+  return counts;
+}
 
 const MS_PER_MINUTE = 60_000;
 

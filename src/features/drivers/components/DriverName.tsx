@@ -7,7 +7,7 @@ export function DriverName({ id, name }: { id: string; name: string }) {
   if (role === 'COORDINATOR') return <p className="font-medium">{name}</p>;
 
   return (
-    <Link to={`/drivers/${id}`} className="font-medium underline underline-offset-2">
+    <Link to={`/drivers/${id}`} className="font-medium text-primary hover:underline">
       {name}
     </Link>
   );
