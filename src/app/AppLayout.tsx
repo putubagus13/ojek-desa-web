@@ -23,7 +23,7 @@ export function AppLayout() {
         <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card px-4 py-2 sm:px-6 lg:px-8">
           <MobileNav />
           <span className="font-semibold text-primary lg:hidden">Ojek Desa</span>
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             {realtimeLost && (
               <span
                 role="status"

@@ -13,9 +13,16 @@ export function DispatchKeyButton() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={remaining ? 'outline' : 'ghost'}>
+        <Button
+          size="sm"
+          variant={remaining ? 'outline' : 'ghost'}
+          className={remaining ? undefined : 'max-sm:px-1.5'}
+        >
           <KeyRound aria-hidden />
-          {remaining ? `Kunci terbuka ${remaining}` : 'Kunci Dispatch'}
+          {/* Di HP cukup ikonnya, supaya header tidak bertambah baris. */}
+          <span className={remaining ? undefined : 'max-sm:sr-only'}>
+            {remaining ? `Kunci terbuka ${remaining}` : 'Kunci Dispatch'}
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent
