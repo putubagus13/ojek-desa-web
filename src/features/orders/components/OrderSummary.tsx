@@ -1,7 +1,10 @@
+import { RoundProgress } from '@/features/dispatch/components/RoundProgress';
+import { ScheduledDispatchNotice } from '@/features/dispatch/components/ScheduledDispatchNotice';
 import { SERVICES } from '@/features/tariff/schemas';
 import { formatDistance, formatRupiah, formatShortTime } from '@/lib/format';
 import type { OrderDetail } from '../api';
 import { STATUS_LABEL } from '../order.rules';
+import { OrderAlert } from './OrderAlert';
 import { OrderTags } from './OrderTags';
 
 function rowsOf(order: OrderDetail, timeZone: string): [label: string, value: string][] {
@@ -25,12 +28,10 @@ export function OrderSummary({ order, timeZone }: { order: OrderDetail; timeZone
   return (
     <section aria-label="Rincian" className="flex flex-col gap-2">
       <p className="font-semibold">{STATUS_LABEL[order.status]}</p>
-      {order.alert && (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {order.alert.message}
-        </p>
-      )}
+      <OrderAlert alert={order.alert} className="text-sm" />
       <OrderTags order={order} timeZone={timeZone} />
+      {order.round && <RoundProgress round={order.round} />}
+      {order.scheduledAt && <ScheduledDispatchNotice order={order} timeZone={timeZone} />}
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         {rowsOf(order, timeZone).map(([label, value]) => (
           <div key={label} className="contents">

@@ -1,9 +1,11 @@
 import { Link } from 'react-router';
+import { RoundProgress } from '@/features/dispatch/components/RoundProgress';
 import { SERVICES } from '@/features/tariff/schemas';
 import { formatRupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Order } from '../api';
 import { formatOrderNumber } from '../order.rules';
+import { OrderAlert } from './OrderAlert';
 import { OrderTags } from './OrderTags';
 import { StatusTimer } from './StatusTimer';
 
@@ -34,11 +36,8 @@ export function OrderCard({ order, timeZone }: { order: Order; timeZone: string 
         </p>
       )}
       <OrderTags order={order} timeZone={timeZone} />
-      {order.alert && (
-        <p role="alert" className="text-xs font-medium text-destructive">
-          {order.alert.message}
-        </p>
-      )}
+      {order.round && <RoundProgress round={order.round} />}
+      <OrderAlert alert={order.alert} className="text-xs" />
       {/* Seluruh kartu bisa diklik. */}
       <Link
         to={`/orders/${order.id}`}

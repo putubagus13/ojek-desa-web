@@ -15,6 +15,18 @@ export function useSettings() {
   return useQuery({ queryKey: ['settings', 'all'], queryFn: fetchSettings });
 }
 
+/** Menit sebelum jemput saat backend mengirim order terjadwal; `null` bila tidak diketahui. */
+export function useScheduledLeadMin() {
+  return useQuery({
+    queryKey: ['settings', 'all'],
+    queryFn: fetchSettings,
+    select: (settings) => {
+      const value = settings.find((item) => item.key === 'dispatch.scheduledLeadMin')?.value;
+      return typeof value === 'number' ? value : null;
+    },
+  });
+}
+
 export function useSaveSettings() {
   const queryClient = useQueryClient();
   return useMutation({

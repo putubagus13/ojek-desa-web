@@ -8,7 +8,6 @@ function tagsOf(order: Order, timeZone: string): string[] {
     order.locked ? 'Menunggu transfer' : '',
     order.isOutOfZone ? 'Luar zona' : '',
     order.scheduledAt ? `Jemput ${formatShortTime(order.scheduledAt, timeZone)}` : '',
-    order.round ? `Peminat: ${order.round.interestCount}` : '',
   ].filter(Boolean);
 }
 
