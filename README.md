@@ -6,7 +6,7 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 - Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
 - Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
 - Aturan kode: [`CLAUDE.md`](CLAUDE.md)
-- Status: Sprint **S6** frontend (dispatch manual). Berikutnya S7: laporan, rating, dan audit log.
+- Status: Sprint **S7** frontend (rating, laporan, audit log, persiapan staging). Belum dipasang di server.
 
 ## Halaman
 
@@ -20,10 +20,12 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 | `/drivers/manage`   | Semua driver: cari, saring status akun, tambah (OWNER)                    | OWNER, ADMIN |
 | `/drivers/:id`      | Profil: data, foto, link aktivasi dan QR, status akun, riwayat order      | OWNER, ADMIN |
 | `/shifts`           | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa            | OWNER, ADMIN |
+| `/reports`          | Laporan harian, driver, dan shift admin                                   | OWNER, ADMIN |
 | `/master/zones`     | Zona dan zona tetangga                                                    | OWNER        |
 | `/master/landmarks` | Tab daftar dan peta patokan; tab hitung ulang dan koreksi jarak           | OWNER        |
 | `/settings`         | Tab tarif (tabel per km, simulasi), dispatch & driver, layanan & aplikasi | OWNER        |
 | `/users`            | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual       | OWNER        |
+| `/audit`            | Audit log semua aksi tulis, dengan saringan                               | OWNER        |
 
 ADMIN hanya bisa membuat dan mengubah order saat shift-nya aktif; di luar itu papan dan detail tetap
 bisa dibaca. Koordinator hanya punya panel driver (tanpa nomor telepon), dan langsung diantar ke sana.
@@ -68,6 +70,15 @@ Lima kali salah PIN memblokirnya 15 menit; OWNER mendapat pemberitahuan dan bisa
 
 **Mode dispatch** (OWNER, di **Pengaturan → Dispatch & driver**) hanya menentukan tombol utama di order.
 Banner muncul saat mode Manual atau bot bermasalah; sistem tidak pernah berpindah mode sendiri.
+
+## Rating, laporan, dan audit log
+
+- **Rating** diisi di detail order yang sudah selesai (bintang 1–5, boleh dikoreksi).
+- **Laporan** memakai tanggal menurut `app.timezone`. Laporan driver dan shift dibuka dengan tujuh hari
+  terakhir, maksimal 93 hari. _Respons_ = lama dari order diposting sampai driver menekan AMBIL;
+  _lambat_ = konfirmasi melewati batas di Pengaturan.
+- **Audit log** menampilkan siapa, apa, kapan, dan alasannya; **Rincian** memuat data yang dikirim dan
+  alamat IP. Aksi yang dibuka dengan Kunci Dispatch diberi tanda.
 
 ## Mengaktifkan driver
 

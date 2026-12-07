@@ -5,7 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 ## [Unreleased]
 
-Sprint S1 sampai S6 frontend: login, shift, akun, data master, tarif, customer, order, driver, serta dispatch otomatis dan manual.
+Sprint S1 sampai S7 frontend: login, shift, akun, data master, tarif, customer, order, driver, dispatch otomatis dan manual, rating, laporan, dan audit log.
 
 ### Changed
 
@@ -17,10 +17,15 @@ Sprint S1 sampai S6 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Fixed
 
+- Tabel Zona dan Akun muat di HP tanpa digeser ke samping.
 - Isi tabel tidak lagi dipasang ulang saat kolomnya berubah, sehingga fokus keyboard di tabel tidak hilang.
 
 ### Added
 
+- **Rating customer** (FR-ORD-08): bintang 1–5 di detail order selesai, bisa dikoreksi.
+- Halaman **Laporan** (FR-RPT-01 s.d. 03): ringkasan harian dengan sebaran per status, layanan, zona, dan jam; kinerja driver; dan shift admin.
+- Halaman **Audit log** (FR-AUD-01) untuk OWNER, dengan saringan akun, jenis data, dan tanggal.
+- **Persiapan staging:** Dockerfile, nginx (dashboard dan API di satu alamat), dan `docker-compose.staging.yml`. `VITE_API_URL` boleh dikosongkan.
 - **Kunci Dispatch** (FR-AUTH-06 s.d. 08): atur PIN sendiri dari header, OWNER mereset PIN akun lain, dan pemberitahuan bila kunci terblokir.
 - **Dispatch manual** (FR-DSP-04 s.d. 07): pilih driver dari kandidat terurut, ambil alih, ganti driver, dan ubah status atas nama driver, dengan alasan dan PIN.
 - **Mode dispatch dan kesehatan bot** (FR-DSP-01, 02, 08, 09): ubah mode (OWNER), banner, dan tombol utama mengikuti mode.
@@ -49,7 +54,7 @@ Sprint S1 sampai S6 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Belum ada
 
-- Laporan, rating, dan halaman audit log (S7).
+- Peta di form order (ditunda), uji ujung-ke-ujung otomatis (Playwright), dan deploy ke server.
 - Penanda terlambat (menunggu FR-SHF-06 di backend).
 
 ## [0.1.0] - 2026-12-07
