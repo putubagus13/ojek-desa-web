@@ -40,7 +40,7 @@ export function LocationMap({ selected, others, onPick }: LocationMapProps) {
       // Leaflet tidak membatalkan timer akhir animasi zoom saat peta dibongkar: menutup dialog
       // sesaat setelah klik peta melempar TypeError.
       zoomAnimation={false}
-      className="h-64 w-full rounded-md border"
+      className="isolate h-64 w-full rounded-md border"
     >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"

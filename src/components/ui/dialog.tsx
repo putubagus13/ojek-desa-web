@@ -13,11 +13,11 @@ interface DialogContentProps {
 export function DialogContent({ title, description, children }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
       <DialogPrimitive.Content
         // Radix memperingatkan bila dialog tanpa deskripsi tidak menyatakannya.
         {...(description ? {} : { 'aria-describedby': undefined })}
-        className="fixed top-1/2 left-1/2 flex max-h-[90dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5 shadow-lg"
+        className="fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5 shadow-lg"
       >
         <DialogPrimitive.Title className="font-semibold">{title}</DialogPrimitive.Title>
         {description && (
