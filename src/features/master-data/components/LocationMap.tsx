@@ -48,7 +48,13 @@ export function LocationMap({ selected, others, onPick }: LocationMapProps) {
       />
       <MapBehaviour selected={selected} onPick={onPick} />
       {/* Lingkaran, bukan ikon bawaan Leaflet: ikon itu butuh berkas gambar terpisah. */}
-      {selected && <CircleMarker center={[selected.lat, selected.lng]} radius={8} />}
+      {selected && (
+        <CircleMarker
+          center={[selected.lat, selected.lng]}
+          radius={8}
+          className="fill-primary stroke-primary"
+        />
+      )}
     </MapContainer>
   );
 }

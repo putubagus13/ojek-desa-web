@@ -18,7 +18,7 @@ export function SectionCard({ title, actions, className, children }: SectionCard
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{title}</h2>
         {actions}
       </div>

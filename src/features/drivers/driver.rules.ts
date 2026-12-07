@@ -70,6 +70,12 @@ export function zoneOptions(drivers: LiveDriver[]): Zone[] {
   return [...zones.values()].sort((a, b) => a.code.localeCompare(b.code));
 }
 
+export function zoneText({ zone, headingToZone }: LiveDriver): string {
+  if (!zone) return '–';
+  const name = `${zone.code} · ${zone.name}`;
+  return headingToZone ? `Menuju ${name}` : name;
+}
+
 /** Dihitung di layar dari `readySince`; `waitingMinutes` dari server berhenti di saat dimuat. */
 export function waitingMinutes(driver: LiveDriver, now: number): number | null {
   if (driver.workStatus !== 'READY' || !driver.readySince) return null;

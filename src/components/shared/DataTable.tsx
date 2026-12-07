@@ -7,6 +7,7 @@ import {
   type HeaderGroup,
 } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 interface DataTableProps<Row> {
   columns: ColumnDef<Row>[];
@@ -34,7 +35,13 @@ function TableHead<Row>({ groups }: { groups: HeaderGroup<Row>[] }) {
       {groups.map((group) => (
         <tr key={group.id}>
           {group.headers.map((header) => (
-            <th key={header.id} className="px-4 py-2.5 font-medium whitespace-nowrap">
+            <th
+              key={header.id}
+              className={cn(
+                'px-3 py-2.5 font-medium whitespace-nowrap sm:px-4',
+                header.column.columnDef.meta?.className,
+              )}
+            >
               {flexRender(header.column.columnDef.header, header.getContext())}
             </th>
           ))}
@@ -69,7 +76,13 @@ export function DataTable<Row>({ columns, data, emptyMessage }: DataTableProps<R
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id} className="border-t">
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="px-4 py-3 align-middle">
+                <td
+                  key={cell.id}
+                  className={cn(
+                    'px-3 py-3 align-middle sm:px-4',
+                    cell.column.columnDef.meta?.className,
+                  )}
+                >
                   {contentOf(cell)}
                 </td>
               ))}
