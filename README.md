@@ -1,0 +1,76 @@
+# ojek-desa-web
+
+Dashboard admin Ojek Desa: tempat admin membuat order, memantau driver, dan menjalankan dispatch.
+Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, dan TanStack Query.
+
+- Kebutuhan produk: [`../ojek-desa-docs/PRD.md`](../ojek-desa-docs/PRD.md)
+- Kontrak API: [`../ojek-desa-docs/api/CONTRACT.md`](../ojek-desa-docs/api/CONTRACT.md)
+- Aturan kode: [`CLAUDE.md`](CLAUDE.md)
+- Status: Sprint **S0** frontend (fondasi). Berikutnya S1: login dan shift.
+
+## Prasyarat
+
+- Node **22.12.0** (`nvm use` membaca `.nvmrc`)
+- pnpm **10** (`corepack enable`)
+- Backend [`ojek-desa-api`](../ojek-desa-api) berjalan di `http://localhost:3000`, dengan `APP_URL=http://localhost:5173`
+
+Beberapa pustaka sengaja ditahan di versi lama (React Router 7, jsdom 28, lint-staged 16, ESLint 9)
+karena versi terbarunya menuntut Node di atas 22.12. Naikkan bersamaan dengan `.nvmrc`, termasuk di API.
+
+## Setup lokal
+
+```bash
+pnpm install
+cp .env.example .env    # opsional; bawaannya sudah http://localhost:3000
+pnpm dev                # http://localhost:5173
+```
+
+Beranda menampilkan kartu **Status API** (database, Redis, bot Telegram). Bila muncul galat, pastikan
+backend berjalan dan `APP_URL` backend sama persis dengan alamat dashboard (CORS).
+
+## Perintah
+
+```bash
+pnpm dev            # server pengembangan
+pnpm build          # typecheck lalu build ke dist/
+pnpm preview        # menyajikan hasil build
+pnpm lint           # ESLint (pnpm lint:fix untuk memperbaiki otomatis)
+pnpm format:check   # cek Prettier (pnpm format untuk menulis ulang)
+pnpm typecheck      # tsc -b
+pnpm test           # Vitest + Testing Library + MSW
+pnpm gen:api        # buat ulang tipe dari Swagger backend (backend harus berjalan)
+```
+
+Jalankan `pnpm gen:api` setiap kali kontrak backend berubah, lalu commit `src/lib/api/schema.d.ts`.
+Berkas itu hasil generate dan tidak diedit manual.
+
+## Konfigurasi
+
+| Variabel       | Keterangan                                                      |
+| -------------- | --------------------------------------------------------------- |
+| `VITE_API_URL` | Alamat backend tanpa `/api/v1` (bawaan `http://localhost:3000`) |
+
+Semua variabel `VITE_*` ikut tertanam di berkas yang dikirim ke browser: jangan pernah menaruh rahasia di sana.
+
+## Struktur
+
+```
+src/
+├─ app/          # rute, layout, provider
+├─ components/   # ui/ (shadcn) dan shared/ (lintas fitur)
+├─ features/     # <fitur>/{api.ts, hooks.ts, schemas.ts, components/, pages/}
+├─ lib/api/      # client.ts, refresh.ts, errors.ts, schema.d.ts (generate)
+├─ stores/       # sesi dan elevation token (Zustand, hanya di memori)
+└─ test/         # setup Vitest dan server MSW
+```
+
+## Sesi dan akses API
+
+- Access token **hanya di memori**. Refresh token adalah cookie `httpOnly` yang diurus backend, sehingga
+  skrip halaman tidak bisa membacanya (ADR-0022).
+- `apiClient` me-refresh sekali saat mendapat `401 UNAUTHORIZED`, lalu mengulang permintaan. Permintaan
+  serentak (dan tab lain) berbagi atau mengantre satu refresh.
+- Untuk endpoint bertanda _elevation_, panggil dengan `{ elevated: true }`; header `X-Elevation-Token`
+  tidak dikirim ke endpoint lain.
+- Setiap galat berbentuk `ApiError { code, message, status, details }`. Aksi yang gagal otomatis
+  menampilkan `message` sebagai toast.
