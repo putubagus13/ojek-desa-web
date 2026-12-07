@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router';
+import { TAB_CLASS, TAB_LIST_CLASS } from '@/components/shared/tab-styles';
 import { useCurrentUser } from '@/features/auth/hooks';
 
 const TABS = [
@@ -12,14 +13,9 @@ export function DriverTabs() {
   if (role === 'COORDINATOR') return null;
 
   return (
-    <nav aria-label="Tampilan driver" className="flex gap-4 border-b text-sm">
+    <nav aria-label="Tampilan driver" className={TAB_LIST_CLASS}>
       {TABS.map((tab) => (
-        <NavLink
-          key={tab.to}
-          to={tab.to}
-          end
-          className="border-b-2 border-transparent pb-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
-        >
+        <NavLink key={tab.to} to={tab.to} end className={TAB_CLASS}>
           {tab.label}
         </NavLink>
       ))}

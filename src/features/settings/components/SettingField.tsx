@@ -2,7 +2,7 @@ import { useController, type Control, type UseFormRegister } from 'react-hook-fo
 import { FormField } from '@/components/shared/FormField';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { labelOf, TIME_ZONES } from '../labels';
+import { hintOf, labelOf, TIME_ZONES } from '../labels';
 import { fieldName, type Setting } from '../settings.rules';
 
 interface SettingFieldProps {
@@ -39,7 +39,7 @@ export function SettingField({ error, ...props }: SettingFieldProps) {
       <FormField id={fieldName(setting.key)} label={`${labelOf(setting.key)}${unit}`} error={error}>
         <SettingControl {...props} />
       </FormField>
-      <p className="text-xs text-muted-foreground">{setting.description}</p>
+      <p className="text-xs text-muted-foreground">{hintOf(setting.key, setting.description)}</p>
     </div>
   );
 }

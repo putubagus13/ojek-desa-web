@@ -27,7 +27,7 @@ export function QuoteSimulator() {
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">Memakai pengaturan yang sudah disimpan.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <QuoteFields control={control} />
         <FormField
           id="kilometres"

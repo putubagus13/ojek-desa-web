@@ -9,6 +9,13 @@ import { mockSettings, SETTINGS } from '@/test/settings';
 
 const region = (name: string): Promise<HTMLElement> => screen.findByRole('region', { name });
 
+async function openTab(tab: string, section: string): Promise<HTMLElement> {
+  await userEvent.click(await screen.findByRole('tab', { name: tab }));
+  return screen.getByRole('region', { name: section });
+}
+
+const dispatch = (): Promise<HTMLElement> => openTab('Dispatch & driver', 'Dispatch');
+
 const click = async (within_: HTMLElement, name: string): Promise<void> =>
   userEvent.click(within(within_).getByRole('button', { name }));
 
@@ -105,7 +112,7 @@ describe('pengaturan lain', () => {
   it('hanya mengirim nilai yang berubah, beserta alasannya', async () => {
     const bodies = mockSettings();
     renderApp('/settings');
-    const group = await region('Dispatch');
+    const group = await dispatch();
     expect(within(group).getByRole('button', { name: 'Simpan' })).toBeDisabled();
 
     await userEvent.clear(within(group).getByLabelText('Jendela minat (detik)'));
@@ -121,7 +128,7 @@ describe('pengaturan lain', () => {
   it('menolak alasan yang terlalu pendek', async () => {
     const bodies = mockSettings();
     renderApp('/settings');
-    const group = await region('Dispatch');
+    const group = await dispatch();
 
     await userEvent.type(within(group).getByLabelText('Jendela minat (detik)'), '0');
     await userEvent.type(within(group).getByLabelText('Alasan perubahan (opsional)'), 'ab');
@@ -134,7 +141,7 @@ describe('pengaturan lain', () => {
   it('tidak mengirim apa pun bila angkanya sama saja', async () => {
     const bodies = mockSettings();
     renderApp('/settings');
-    const group = await region('Dispatch');
+    const group = await dispatch();
 
     await userEvent.clear(within(group).getByLabelText('Jendela minat (detik)'));
     await userEvent.type(within(group).getByLabelText('Jendela minat (detik)'), '030');
@@ -161,7 +168,7 @@ describe('pengaturan lain', () => {
       }),
     );
     renderApp('/settings');
-    const group = await region('Dispatch');
+    const group = await dispatch();
 
     await userEvent.type(within(group).getByLabelText('Jendela minat (detik)'), '0');
     await click(group, 'Simpan');
@@ -175,7 +182,7 @@ describe('pengaturan lain', () => {
   it('memilih zona waktu Indonesia', async () => {
     const bodies = mockSettings();
     renderApp('/settings');
-    const group = await region('Aplikasi');
+    const group = await openTab('Layanan & aplikasi', 'Aplikasi');
 
     await choose(within(group).getByLabelText('Zona waktu'), 'WITA (Asia/Makassar)');
     await click(group, 'Simpan');
@@ -183,6 +190,53 @@ describe('pengaturan lain', () => {
     await vi.waitFor(() =>
       expect(bodies).toEqual([{ values: { 'app.timezone': 'Asia/Makassar' } }]),
     );
+  });
+});
+
+describe('susunan halaman', () => {
+  it('membuka tarif lebih dulu; bagian lain ada di tabnya', async () => {
+    mockSettings();
+    renderApp('/settings');
+    await region('Tarif per km');
+    expect(screen.queryByRole('region', { name: 'Dispatch' })).toBeNull();
+
+    await dispatch();
+
+    expect(screen.queryByRole('region', { name: 'Tarif per km' })).toBeNull();
+  });
+
+  it('isian yang belum disimpan tidak hilang saat pindah tab', async () => {
+    mockSettings();
+    renderApp('/settings');
+    const table = await region('Tarif per km');
+    await click(table, 'Tambah km');
+
+    await dispatch();
+    await userEvent.click(screen.getByRole('tab', { name: 'Tarif' }));
+
+    expect(screen.getByLabelText('Km 3')).toHaveValue('10000');
+  });
+
+  it('bisa berpindah tab dengan panah keyboard', async () => {
+    mockSettings();
+    renderApp('/settings');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Tarif' }));
+
+    await userEvent.keyboard('{ArrowLeft}');
+
+    const last = screen.getByRole('tab', { name: 'Layanan & aplikasi' });
+    expect(last).toHaveAttribute('aria-selected', 'true');
+    expect(last).toHaveFocus();
+  });
+
+  it('menjelaskan pengaturan dengan bahasa biasa, bukan nama teknis', async () => {
+    mockSettings();
+    renderApp('/settings');
+
+    const group = await dispatch();
+
+    expect(group).toHaveTextContent('Lama driver bisa menyatakan minat pada sebuah order.');
+    expect(screen.queryByText(/Penjelasan /)).toBeNull();
   });
 });
 
