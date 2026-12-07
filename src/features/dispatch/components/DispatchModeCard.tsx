@@ -26,7 +26,9 @@ function ModeDetails({ state }: { state: DispatchModeState }) {
           Diubah {state.changedBy.name}, {formatDateTime(state.changedAt, timeZone)}
         </p>
       )}
+      {/* Kunci per tujuan: dialog lama tidak boleh berbalik arah saat mode sudah diubah. */}
       <ElevatedButton
+        key={target}
         label={`Ubah ke ${LABEL[target]}`}
         variant="outline"
         title={`Ubah mode dispatch ke ${LABEL[target]}`}

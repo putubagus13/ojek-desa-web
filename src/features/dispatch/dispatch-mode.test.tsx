@@ -94,6 +94,22 @@ describe('ubah mode global (OWNER + kunci)', () => {
   });
 });
 
+describe('mode diubah orang lain saat dialog terbuka', () => {
+  it('menutup dialog, supaya tidak membalik perubahan itu tanpa disadari', async () => {
+    mockSignedIn(ownerUser);
+    server.use(http.get(apiUrl('/landmarks'), () => HttpResponse.json({ data: [] })));
+    renderApp('/settings');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Dispatch & driver' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ubah ke Manual' }));
+    await screen.findByRole('dialog', { name: 'Ubah mode dispatch ke Manual' });
+
+    mockMode('MANUAL');
+    sockets.at(-1)!.receive('dispatch.mode_changed', {});
+
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
 describe('tombol utama di detail order mengikuti mode (FR-DSP-02)', () => {
   /** Menunggu tombol kirim berlabel `send`, yang baru benar setelah mode dimuat. */
   const buttons = async (send: string): Promise<(string | null)[]> => {
