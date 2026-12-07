@@ -3,6 +3,7 @@ import { RequireRole } from '@/features/auth/components/RequireRole';
 import { RequireSession } from '@/features/auth/components/RequireSession';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ZonesPage } from '@/features/master-data/pages/ZonesPage';
+import { SettingsPage } from '@/features/settings/pages/SettingsPage';
 import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
@@ -27,6 +28,10 @@ const pages: RouteObject[] = [
       { path: '/master/zones', element: <ZonesPage /> },
       { path: '/master/landmarks', element: <LandmarksRoute /> },
     ],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.settings} />,
+    children: [{ path: '/settings', element: <SettingsPage /> }],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.users} />,

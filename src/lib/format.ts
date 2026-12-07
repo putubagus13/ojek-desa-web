@@ -15,6 +15,10 @@ export function formatDistance(meters: number): string {
   return `${km} km`;
 }
 
+export function formatRupiah(amount: number): string {
+  return `Rp${new Intl.NumberFormat('id-ID').format(amount)}`;
+}
+
 export function formatDuration(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
   const minutes = totalMinutes % MINUTES_PER_HOUR;

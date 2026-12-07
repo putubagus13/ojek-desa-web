@@ -5,6 +5,7 @@ export const PAGE_ROLES = {
   orders: ['OWNER', 'ADMIN'],
   shifts: ['OWNER', 'ADMIN'],
   masterData: ['OWNER'],
+  settings: ['OWNER'],
   users: ['OWNER'],
 } as const satisfies Record<string, readonly Role[]>;
 
@@ -13,5 +14,6 @@ export const NAV_ITEMS: readonly { to: string; label: string; roles: readonly Ro
   { to: '/shifts', label: 'Shift', roles: PAGE_ROLES.shifts },
   { to: '/master/zones', label: 'Zona', roles: PAGE_ROLES.masterData },
   { to: '/master/landmarks', label: 'Patokan', roles: PAGE_ROLES.masterData },
+  { to: '/settings', label: 'Pengaturan', roles: PAGE_ROLES.settings },
   { to: '/users', label: 'Akun', roles: PAGE_ROLES.users },
 ];
