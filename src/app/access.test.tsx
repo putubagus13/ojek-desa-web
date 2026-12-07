@@ -37,7 +37,7 @@ describe('menu dan akses menurut peran', () => {
     expect(await screen.findByText('Anda tidak punya akses ke halaman ini.')).toBeInTheDocument();
   });
 
-  it.each(['/', '/shifts'])('COORDINATOR belum punya halaman di %s', async (path) => {
+  it.each(['/shifts', '/users'])('COORDINATOR tidak bisa membuka %s', async (path) => {
     mockSignedIn(coordinator);
 
     renderApp(path);

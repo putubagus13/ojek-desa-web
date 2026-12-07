@@ -6,10 +6,11 @@ import { ZonesPage } from '@/features/master-data/pages/ZonesPage';
 import { SettingsPage } from '@/features/settings/pages/SettingsPage';
 import { NewOrderPanel } from '@/features/orders/components/NewOrderPanel';
 import { OrderDetailPanel } from '@/features/orders/components/OrderDetailPanel';
-import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
+import { DriversPage } from '@/features/drivers/pages/DriversPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
 import { AppLayout } from './AppLayout';
+import { HomeRoute } from './HomeRoute';
 import { LandmarksRoute } from './LandmarksRoute';
 import { PAGE_ROLES } from './navigation';
 import { NotFoundPage } from './NotFoundPage';
@@ -17,18 +18,22 @@ import { NotFoundPage } from './NotFoundPage';
 /** Rute (PRD 14). Halaman lain ditambahkan oleh sprint yang membangunnya. */
 const pages: RouteObject[] = [
   {
-    element: <RequireRole roles={PAGE_ROLES.orders} />,
+    path: '/',
+    element: <HomeRoute />,
+    // Panel order tampil di atas papan (PRD 14).
     children: [
       {
-        path: '/',
-        element: <OrderBoardPage />,
-        // Panel order tampil di atas papan (PRD 14).
+        element: <RequireRole roles={PAGE_ROLES.orders} />,
         children: [
           { path: 'orders/new', element: <NewOrderPanel /> },
           { path: 'orders/:id', element: <OrderDetailPanel /> },
         ],
       },
     ],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.drivers} />,
+    children: [{ path: '/drivers', element: <DriversPage /> }],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.shifts} />,

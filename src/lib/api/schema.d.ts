@@ -950,7 +950,7 @@ export interface paths {
         };
         /**
          * Daftar order
-         * @description Terbaru lebih dulu. Filter `status` (dipisah koma), `date` (YYYY-MM-DD, zona waktu aplikasi), `customerId`, dan `q` (kode, nomor WhatsApp, atau nama).
+         * @description Terbaru lebih dulu. Filter `status` (dipisah koma), `date` (YYYY-MM-DD, zona waktu aplikasi), `customerId`, `driverId`, dan `q` (kode, nomor WhatsApp, atau nama).
          */
         get: operations["OrdersController_list"];
         put?: never;
@@ -4162,6 +4162,8 @@ export interface operations {
                 /** @description Tanggal order menurut zona waktu aplikasi */
                 date?: string;
                 customerId?: string;
+                /** @description Order yang sekarang dipegang driver ini */
+                driverId?: string;
                 /** @description Kode/nomor order (mis. `027`), nomor WhatsApp, atau nama customer */
                 q?: string;
             };

@@ -1,0 +1,34 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import { formatDuration } from '@/lib/format';
+import type { LiveDriver } from '../api';
+import { waitingMinutes, WORK_STATUS_LABEL } from '../driver.rules';
+
+const zoneText = ({ zone, headingToZone }: LiveDriver): string => {
+  if (!zone) return '–';
+  const name = `${zone.code} · ${zone.name}`;
+  return headingToZone ? `Menuju ${name}` : name;
+};
+
+export const liveDriverColumns = (now: number): ColumnDef<LiveDriver>[] => [
+  {
+    header: 'Driver',
+    cell: ({ row }) => (
+      <>
+        <p className="font-medium">{row.original.name}</p>
+        <p className="text-muted-foreground">
+          {row.original.vehicle} · {row.original.plate}
+        </p>
+      </>
+    ),
+  },
+  { header: 'Status', cell: ({ row }) => WORK_STATUS_LABEL[row.original.workStatus] },
+  { header: 'Zona', cell: ({ row }) => zoneText(row.original) },
+  {
+    header: 'Menunggu',
+    cell: ({ row }) => {
+      const minutes = waitingMinutes(row.original, now);
+      return minutes === null ? '–' : formatDuration(minutes);
+    },
+  },
+  { header: 'Order hari ini', cell: ({ row }) => row.original.todayOrders },
+];
