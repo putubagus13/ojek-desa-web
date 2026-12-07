@@ -2,12 +2,15 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { BOARD_POLL_MS } from '@/lib/constants';
 import {
+  activateDriver,
+  createActivationLink,
   createDriver,
   deleteDriverPhoto,
   fetchDriver,
   fetchDriverPhoto,
   fetchDrivers,
   fetchLiveDrivers,
+  suspendDriver,
   updateDriver,
   uploadDriverPhoto,
   type AccountFilter,
@@ -41,10 +44,14 @@ export function useDriverPhoto(id: string, enabled: boolean) {
   return useQuery({ queryKey: [PHOTO_KEY, id], queryFn: () => fetchDriverPhoto(id), enabled });
 }
 
-function useDriverAction<Input, Result>(mutationFn: (input: Input) => Promise<Result>) {
+function useDriverAction<Input, Result>(
+  mutationFn: (input: Input) => Promise<Result>,
+  gcTime?: number,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
+    gcTime,
     // Juga saat ditolak: penolakan biasanya berarti data di layar sudah usang.
     onSettled: () => queryClient.invalidateQueries({ queryKey: DRIVERS_KEY }),
   });
@@ -52,6 +59,10 @@ function useDriverAction<Input, Result>(mutationFn: (input: Input) => Promise<Re
 
 export const useCreateDriver = () => useDriverAction(createDriver);
 export const useUpdateDriver = () => useDriverAction(updateDriver);
+export const useActivateDriver = () => useDriverAction(activateDriver);
+export const useSuspendDriver = () => useDriverAction(suspendDriver);
+/** Link bersifat rahasia: hasilnya dibuang begitu dialog ditutup, tidak disimpan di cache. */
+export const useActivationLink = () => useDriverAction(createActivationLink, 0);
 
 function usePhotoAction<Input>(
   mutationFn: (input: Input) => Promise<void>,

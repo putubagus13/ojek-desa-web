@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useTimeZone } from '@/features/settings/hooks';
 import { useCurrentShift } from '@/features/shifts/hooks';
-import { BOARD_PAGE_SIZE, BOARD_POLL_MS } from '@/lib/constants';
+import { BOARD_PAGE_SIZE, BOARD_POLL_MS, PAGE_SIZE } from '@/lib/constants';
 import {
   cancelOrder,
   confirmOrder,
@@ -79,6 +79,15 @@ export function useOrderEvents(id: string) {
   return useQuery({
     queryKey: [...ORDERS_KEY, 'events', id],
     queryFn: () => fetchOrderEvents(id),
+  });
+}
+
+/** Order yang dipegang satu driver, terbaru dulu. */
+export function useDriverOrders(driverId: string, page: number) {
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'driver', driverId, page],
+    queryFn: () => fetchOrders({ driverId, page, pageSize: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
   });
 }
 

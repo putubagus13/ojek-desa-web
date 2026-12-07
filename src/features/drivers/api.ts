@@ -8,6 +8,7 @@ export type LiveDriver = Schemas['LiveDriversResponseDto']['data'][number];
 export type Driver = Schemas['DriverResponseDto']['data'];
 export type DriverPage = Schemas['DriverListResponseDto'];
 export type DriverBody = Schemas['CreateDriverBodyDto'];
+export type ActivationLink = Schemas['ActivationLinkResponseDto']['data'];
 
 /** String kosong berarti "semua". */
 export interface AccountFilter {
@@ -62,4 +63,19 @@ export async function uploadDriverPhoto(input: { id: string; file: File }): Prom
 
 export async function deleteDriverPhoto(id: string): Promise<void> {
   await apiClient.delete(`/drivers/${id}/photo`);
+}
+
+export async function createActivationLink(id: string): Promise<ActivationLink> {
+  const response = await apiClient.post<Schemas['ActivationLinkResponseDto']>(
+    `/drivers/${id}/activation-link`,
+  );
+  return response.data.data;
+}
+
+export async function activateDriver(id: string): Promise<void> {
+  await apiClient.post(`/drivers/${id}/activate`);
+}
+
+export async function suspendDriver(id: string): Promise<void> {
+  await apiClient.post(`/drivers/${id}/suspend`);
 }

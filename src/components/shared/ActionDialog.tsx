@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 interface ActionDialogProps {
   triggerLabel: string;
   triggerVariant?: 'default' | 'outline';
+  triggerDisabled?: boolean;
   title: string;
   description?: string;
   /** Isi dialog; panggil `close` setelah aksi berhasil. Isinya dibuang saat dialog ditutup. */
@@ -17,7 +18,11 @@ export function ActionDialog(props: ActionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" variant={props.triggerVariant ?? 'default'}>
+        <Button
+          size="sm"
+          variant={props.triggerVariant ?? 'default'}
+          disabled={props.triggerDisabled}
+        >
           {props.triggerLabel}
         </Button>
       </DialogTrigger>

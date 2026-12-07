@@ -1,5 +1,5 @@
 import { useOrderMessages } from '../hooks';
-import { CopyMessageButton } from './CopyMessageButton';
+import { CopyMessageButton } from '@/components/shared/CopyMessageButton';
 
 export function OrderMessages({ orderId }: { orderId: string }) {
   const messages = useOrderMessages(orderId);

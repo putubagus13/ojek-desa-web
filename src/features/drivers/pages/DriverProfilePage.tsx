@@ -2,8 +2,10 @@ import { Link, useParams } from 'react-router';
 import { ErrorState } from '@/components/shared/ErrorState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCurrentUser } from '@/features/auth/hooks';
+import { DriverOrderHistory } from '@/features/orders/components/DriverOrderHistory';
 import { toApiError } from '@/lib/api/errors';
 import type { Driver } from '../api';
+import { AccountPanel } from '../components/AccountPanel';
 import { DriverPhoto } from '../components/DriverPhoto';
 import { DriverSummary } from '../components/DriverSummary';
 import { PhotoActions } from '../components/PhotoActions';
@@ -24,6 +26,8 @@ function DriverProfile({ driver }: { driver: Driver }) {
         </div>
         <DriverSummary driver={driver} canEdit={isOwner} />
       </div>
+      {isOwner && <AccountPanel driver={driver} />}
+      <DriverOrderHistory driverId={driver.id} />
     </>
   );
 }
