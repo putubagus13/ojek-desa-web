@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Select } from '@/components/ui/select';
 import { useLandmarks } from '@/features/master-data/hooks';
 
-export function LandmarkSelect(props: ComponentProps<'select'>) {
+export function LandmarkSelect({ children, ...props }: ComponentProps<'select'>) {
   const landmarks = useLandmarks();
 
   return (
@@ -13,6 +13,7 @@ export function LandmarkSelect(props: ComponentProps<'select'>) {
           {item.name}
         </option>
       ))}
+      {children}
     </Select>
   );
 }

@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCurrentUser } from '@/features/auth/hooks';
 import { useTimeZone } from '@/features/settings/hooks';
+import { useCurrentShift } from '@/features/shifts/hooks';
 import { BOARD_PAGE_SIZE, BOARD_POLL_MS } from '@/lib/constants';
-import { fetchOrders } from './api';
+import { createOrder, fetchOrder, fetchOrderMessages, fetchOrders } from './api';
 import { ACTIVE_STATUSES, FINISHED_STATUSES, todayIn } from './order.rules';
 
 export const ORDERS_KEY = ['orders'] as const;
@@ -32,4 +34,32 @@ export function useBoardOrders() {
     retry: () => void Promise.all([timeZone.refetch(), active.refetch(), finished.refetch()]),
     timeZone: timeZone.data,
   };
+}
+
+export function useOrder(id: string) {
+  return useQuery({ queryKey: [...ORDERS_KEY, 'detail', id], queryFn: () => fetchOrder(id) });
+}
+
+export function useOrderMessages(id: string) {
+  return useQuery({
+    queryKey: [...ORDERS_KEY, 'messages', id],
+    queryFn: () => fetchOrderMessages(id),
+  });
+}
+
+export function useCreateOrder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createOrder,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ORDERS_KEY }),
+  });
+}
+
+/** OWNER selalu boleh; ADMIN hanya saat shiftnya berjalan (ditegakkan backend). */
+export function useCanWriteOrders(): boolean | undefined {
+  const user = useCurrentUser();
+  const shift = useCurrentShift();
+  if (user.role === 'OWNER') return true;
+  if (shift.isPending) return undefined;
+  return shift.data?.userId === user.id;
 }

@@ -4,6 +4,8 @@ import { RequireSession } from '@/features/auth/components/RequireSession';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ZonesPage } from '@/features/master-data/pages/ZonesPage';
 import { SettingsPage } from '@/features/settings/pages/SettingsPage';
+import { NewOrderPanel } from '@/features/orders/components/NewOrderPanel';
+import { OrderDetailPanel } from '@/features/orders/components/OrderDetailPanel';
 import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
@@ -16,7 +18,17 @@ import { NotFoundPage } from './NotFoundPage';
 const pages: RouteObject[] = [
   {
     element: <RequireRole roles={PAGE_ROLES.orders} />,
-    children: [{ path: '/', element: <OrderBoardPage /> }],
+    children: [
+      {
+        path: '/',
+        element: <OrderBoardPage />,
+        // Panel order tampil di atas papan (PRD 14).
+        children: [
+          { path: 'orders/new', element: <NewOrderPanel /> },
+          { path: 'orders/:id', element: <OrderDetailPanel /> },
+        ],
+      },
+    ],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.shifts} />,
