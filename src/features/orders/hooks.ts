@@ -47,8 +47,13 @@ export function useBoardOrders() {
   };
 }
 
+export const orderQuery = (id: string) => ({
+  queryKey: [...ORDERS_KEY, 'detail', id],
+  queryFn: () => fetchOrder(id),
+});
+
 export function useOrder(id: string) {
-  return useQuery({ queryKey: [...ORDERS_KEY, 'detail', id], queryFn: () => fetchOrder(id) });
+  return useQuery(orderQuery(id));
 }
 
 export function useOrderMessages(id: string) {

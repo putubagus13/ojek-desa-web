@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { notifyAssigned } from '@/features/dispatch/notify-assigned';
 import { DRIVERS_KEY } from '@/features/drivers/hooks';
 import { ORDERS_KEY } from '@/features/orders/hooks';
 import { refreshAccessToken } from '@/lib/api/refresh';
@@ -10,6 +12,8 @@ import { connectRealtime } from './connect';
 /** Satu sambungan selama dashboard terbuka (FR-RT-01). Mengembalikan `true` bila sedang terputus. */
 export function useRealtime(enabled: boolean): boolean {
   const queryClient = useQueryClient();
+  // Stabil pada data router, sehingga pindah halaman tidak menyambung ulang.
+  const navigate = useNavigate();
   const [lost, setLost] = useState(false);
 
   useEffect(() => {
@@ -20,6 +24,8 @@ export function useRealtime(enabled: boolean): boolean {
       onChange: () => void queryClient.invalidateQueries({ queryKey: ORDERS_KEY }),
       onDriverChange: () => void queryClient.invalidateQueries({ queryKey: DRIVERS_KEY }),
       onAlert: (message) => toast.warning(message),
+      onAssigned: (orderId) =>
+        void notifyAssigned(queryClient, orderId, (path) => void navigate(path)),
       onLost: setLost,
     });
     socket.connect();
@@ -27,7 +33,7 @@ export function useRealtime(enabled: boolean): boolean {
       stop();
       socket.disconnect();
     };
-  }, [enabled, queryClient]);
+  }, [enabled, queryClient, navigate]);
 
   return lost;
 }

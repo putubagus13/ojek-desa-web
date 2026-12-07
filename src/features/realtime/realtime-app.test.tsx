@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { liveDriver, mockLiveDrivers } from '@/test/drivers';
 import { adminUser, mockAnonymous, mockSignedIn, ownerUser } from '@/test/fixtures';
 import { sockets } from '@/test/fake-socket';
+import { detail, mockDetail } from '@/test/order-detail';
 import { mockOrders, order } from '@/test/orders';
 import { renderApp } from '@/test/render-app';
 import { apiUrl, server } from '@/test/server';
@@ -53,6 +54,21 @@ describe('realtime di dashboard', () => {
     socket.receive('alert.raised', { message: 'Driver belum berangkat' });
 
     expect(await screen.findByText('Driver belum berangkat')).toBeInTheDocument();
+  });
+
+  it('memberi tahu saat order dapat driver, dan membukanya tanpa menyambung ulang', async () => {
+    mockDetail({ order: detail({ status: 'ASSIGNED' }) });
+    mockOrders([order({ status: 'WAITING_DRIVER' })]);
+    renderApp('/');
+    const socket = await connected();
+    await screen.findByRole('article', { name: 'Order #027' });
+
+    socket.receive('dispatch.assigned', { orderId: 'o-1', driverId: 'd-1', decidedBy: 'BOT' });
+    expect(await screen.findByText('Order #027 sudah dapat driver')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Buka' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Order #027' })).toBeInTheDocument();
+    expect(sockets).toHaveLength(1);
   });
 
   it('memberi tahu saat realtime terputus', async () => {

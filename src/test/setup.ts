@@ -22,6 +22,7 @@ vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 Element.prototype.scrollIntoView = () => {};
 Element.prototype.hasPointerCapture = () => false;
 Element.prototype.releasePointerCapture = () => {};
+Element.prototype.setPointerCapture = () => {};
 
 // Permintaan tanpa handler dianggap kegagalan: test tidak boleh diam-diam menyentuh server nyata.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

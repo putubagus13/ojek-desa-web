@@ -20,6 +20,7 @@ const ORDER_EVENTS = [
 const DRIVER_EVENTS = ['driver.status_changed', 'driver.updated'];
 
 const alertSchema = z.object({ message: z.string() });
+const assignedSchema = z.object({ orderId: z.string(), decidedBy: z.enum(['BOT', 'ADMIN']) });
 const rejectionSchema = z.object({ data: z.object({ code: z.string() }) });
 
 export interface RealtimeHandlers {
@@ -28,6 +29,8 @@ export interface RealtimeHandlers {
   onChange: () => void;
   onDriverChange: () => void;
   onAlert: (message: string) => void;
+  /** Bot memilihkan driver; pilihan admin sendiri tidak perlu diberitahukan. */
+  onAssigned: (orderId: string) => void;
   onLost: (lost: boolean) => void;
 }
 
@@ -78,6 +81,18 @@ function batcher(run: () => void) {
   };
 }
 
+/** Event yang selain mengubah data juga perlu diberitahukan ke admin. */
+function listenForNotices(socket: RealtimeSocket, handlers: RealtimeHandlers): void {
+  socket.on('alert.raised', (payload) => {
+    const alert = alertSchema.safeParse(payload);
+    if (alert.success) handlers.onAlert(alert.data.message);
+  });
+  socket.on('dispatch.assigned', (payload) => {
+    const assigned = assignedSchema.safeParse(payload);
+    if (assigned.data?.decidedBy === 'BOT') handlers.onAssigned(assigned.data.orderId);
+  });
+}
+
 export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandlers): () => void {
   const retry = reconnector(socket, handlers.refresh);
   const changes = batcher(handlers.onChange);
@@ -102,10 +117,7 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
   socket.on('connect_error', lost);
   for (const event of ORDER_EVENTS) socket.on(event, () => changes.request());
   for (const event of DRIVER_EVENTS) socket.on(event, () => driverChanges.request());
-  socket.on('alert.raised', (payload) => {
-    const alert = alertSchema.safeParse(payload);
-    if (alert.success) handlers.onAlert(alert.data.message);
-  });
+  listenForNotices(socket, handlers);
 
   return () => {
     stopped = true;

@@ -8,6 +8,7 @@ function setup(refresh = vi.fn(() => Promise.resolve())) {
     onChange: vi.fn(),
     onDriverChange: vi.fn(),
     onAlert: vi.fn(),
+    onAssigned: vi.fn(),
     onLost: vi.fn(),
   };
   const stop = connectRealtime(socket, handlers);
@@ -170,5 +171,15 @@ describe('sambungan realtime', () => {
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(socket.connects).toBe(0);
+  });
+
+  it('memberi tahu hanya untuk order yang dipilihkan bot', () => {
+    const { socket, onAssigned } = setup();
+
+    socket.receive('dispatch.assigned', { orderId: 'o-1', driverId: 'd-1', decidedBy: 'BOT' });
+    socket.receive('dispatch.assigned', { orderId: 'o-2', driverId: 'd-1', decidedBy: 'ADMIN' });
+    socket.receive('dispatch.assigned', { salah: true });
+
+    expect(onAssigned.mock.calls).toEqual([['o-1']]);
   });
 });
