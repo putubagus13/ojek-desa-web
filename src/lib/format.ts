@@ -9,6 +9,15 @@ export function formatDateTime(iso: string, timeZone: string): string {
   }).format(new Date(iso));
 }
 
+/** Jam saja untuk hari ini; dengan tanggal untuk hari lain. */
+export function formatShortTime(iso: string, timeZone: string, now = new Date()): string {
+  const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone });
+  const time = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone });
+  const date = new Date(iso);
+  const sameDay = day.format(date) === day.format(now);
+  return sameDay ? time.format(date) : `${day.format(date)} ${time.format(date)}`;
+}
+
 /** Jarak disimpan dalam meter; admin berpikir dalam kilometer. */
 export function formatDistance(meters: number): string {
   const km = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(meters / 1000);

@@ -2318,7 +2318,7 @@ export interface components {
         OrderMessagesResponseDto: {
             data: {
                 /** @enum {string} */
-                type: "CONFIRMATION" | "SEARCHING_DRIVER" | "THANKS";
+                type: "CONFIRMATION" | "SEARCHING_DRIVER" | "DRIVER_INFO" | "DRIVER_CHANGED" | "THANKS";
                 /** @example Konfirmasi tarif */
                 title: string;
                 /** @description Siap disalin ke WhatsApp */

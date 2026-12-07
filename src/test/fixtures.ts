@@ -1,5 +1,6 @@
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import type { components } from '@/lib/api/schema';
+import { pageOf } from './orders';
 import { API_ORIGIN, apiUrl, server } from './server';
 
 export type User = components['schemas']['MeResponseDto']['data']['user'];
@@ -38,6 +39,11 @@ export function mockAppData(): void {
   server.use(
     http.get(`${API_ORIGIN}/health`, () => HttpResponse.json({ status: 'ok', details: {} })),
     http.get(apiUrl('/shifts/current'), () => HttpResponse.json({ data: null })),
+    // Beranda (Papan Order) memuat order dan zona waktu.
+    http.get(apiUrl('/orders'), () => pageOf([])),
+    http.get(apiUrl('/settings'), () =>
+      HttpResponse.json({ data: [{ key: 'app.timezone', value: 'Asia/Jakarta' }] }),
+    ),
   );
 }
 
