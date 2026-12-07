@@ -3,6 +3,7 @@ import type { RealtimeSocket } from '@/lib/realtime/socket';
 
 const FIRST_RETRY_MS = 1000;
 const MAX_RETRY_MS = 30_000;
+const REFRESH_BATCH_MS = 500;
 
 /** Event yang mengubah data order (CONTRACT.md, bagian Realtime). */
 const ORDER_EVENTS = [
@@ -55,8 +56,28 @@ function reconnector(socket: RealtimeSocket, refresh: () => Promise<void>) {
   };
 }
 
+/**
+ * Satu aksi bisa mengirim beberapa event. Tanpa digabung, tiap event memuat ulang semua data order
+ * dan batas laju API (429) cepat tercapai. Jendelanya tetap, supaya arus event tidak menundanya terus.
+ */
+function batcher(run: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    request() {
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        run();
+      }, REFRESH_BATCH_MS);
+    },
+    stop() {
+      clearTimeout(timer);
+    },
+  };
+}
+
 export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandlers): () => void {
   const retry = reconnector(socket, handlers.refresh);
+  const changes = batcher(handlers.onChange);
   let stopped = false;
   const lost = (reason: unknown) => {
     if (stopped) return;
@@ -70,11 +91,11 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
     retry.reset();
     handlers.onLost(false);
     // Event selama terputus tidak diulang server.
-    handlers.onChange();
+    changes.request();
   });
   socket.on('disconnect', lost);
   socket.on('connect_error', lost);
-  for (const event of ORDER_EVENTS) socket.on(event, () => handlers.onChange());
+  for (const event of ORDER_EVENTS) socket.on(event, () => changes.request());
   socket.on('alert.raised', (payload) => {
     const alert = alertSchema.safeParse(payload);
     if (alert.success) handlers.onAlert(alert.data.message);
@@ -83,5 +104,6 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
   return () => {
     stopped = true;
     retry.stop();
+    changes.stop();
   };
 }

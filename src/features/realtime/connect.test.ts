@@ -11,11 +11,15 @@ function setup(refresh = vi.fn(() => Promise.resolve())) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
+/** Lewati jeda penggabungan event. */
+const settle = () => vi.advanceTimersByTime(500);
+
 describe('sambungan realtime', () => {
   it('memuat ulang setiap tersambung: event saat terputus tidak diulang server', () => {
     const { socket, onChange, onLost } = setup();
 
     socket.receive('connect');
+    settle();
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onLost).toHaveBeenLastCalledWith(false);
@@ -34,8 +38,41 @@ describe('sambungan realtime', () => {
     const { socket, onChange } = setup();
 
     socket.receive(event, {});
+    settle();
 
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('event beruntun dari satu aksi hanya memuat ulang sekali', () => {
+    const { socket, onChange } = setup();
+
+    socket.receive('order.updated', {});
+    socket.receive('order.status_changed', {});
+    socket.receive('alert.cleared', {});
+    settle();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('arus event tanpa jeda tetap memuat ulang secara berkala', () => {
+    const { socket, onChange } = setup();
+
+    for (let i = 0; i < 10; i += 1) {
+      socket.receive('dispatch.interest_added', {});
+      vi.advanceTimersByTime(300);
+    }
+
+    expect(onChange).toHaveBeenCalledTimes(5);
+  });
+
+  it('muat ulang yang tertunda dibatalkan saat dihentikan', () => {
+    const { socket, stop, onChange } = setup();
+
+    socket.receive('order.created', {});
+    stop();
+    settle();
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('meneruskan pesan alert yang sah saja', () => {
