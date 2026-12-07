@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from '@/test/choose';
 import { driver, liveDriver, mockDriver, mockDrivers, mockLiveDrivers } from '@/test/drivers';
 import { adminUser, apiError, mockSignedIn, ownerUser, type User } from '@/test/fixtures';
 import { renderApp } from '@/test/render-app';
@@ -53,7 +54,7 @@ describe('daftar semua driver', () => {
 
     await userEvent.type(screen.getByLabelText('Cari nama, nomor, atau plat'), 'made');
     await userEvent.click(screen.getByRole('button', { name: 'Cari' }));
-    await userEvent.selectOptions(screen.getByLabelText('Status akun'), 'Belum tertaut');
+    await choose(screen.getByLabelText('Status akun'), 'Belum tertaut');
 
     await vi.waitFor(() => {
       const last = requests.at(-1)!.searchParams;

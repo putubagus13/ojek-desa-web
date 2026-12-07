@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FormField } from '@/components/shared/FormField';
-import { Select } from '@/components/ui/select';
+import { Combobox } from '@/components/ui/combobox';
 import type { Landmark } from '../api';
 import { DistanceTable } from './DistanceTable';
 import { RecomputeButton } from './RecomputeButton';
@@ -18,18 +18,14 @@ export function DistancePanel({ landmarks }: { landmarks: Landmark[] }) {
       <RecomputeButton landmarks={landmarks} />
       <div className="max-w-xs">
         <FormField id="origin" label="Dari patokan">
-          <Select
+          <Combobox
             id="origin"
             value={originId}
-            onChange={(event) => setOriginId(event.target.value)}
-          >
-            <option value="">Pilih patokan asal</option>
-            {landmarks.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </Select>
+            onChange={setOriginId}
+            options={landmarks.map((item) => ({ value: item.id, label: item.name }))}
+            placeholder="Pilih patokan asal"
+            searchPlaceholder="Cari patokan"
+          />
         </FormField>
       </div>
       {origin && <DistanceTable origin={origin} landmarks={landmarks} />}

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch } from 'react-hook-form';
+import { useController, useForm, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/shared/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,7 @@ export function LandmarkForm({ landmark, pending, onSubmit }: LandmarkFormProps)
     LandmarkValues
   >({ resolver: zodResolver(landmarkSchema), defaultValues: defaultsOf(landmark) });
   const text = useWatch({ control, name: 'coordinates' });
+  const zone = useController({ control, name: 'zoneId' }).field;
   const submit = handleSubmit(onSubmit);
   const { errors, isSubmitted } = formState;
 
@@ -40,7 +41,7 @@ export function LandmarkForm({ landmark, pending, onSubmit }: LandmarkFormProps)
         <Input id="name" {...register('name')} />
       </FormField>
       <FormField id="zoneId" label="Zona" error={errors.zoneId?.message}>
-        <ZoneSelect id="zoneId" emptyLabel="Pilih zona" {...register('zoneId')} />
+        <ZoneSelect id="zoneId" emptyLabel="Pilih zona" {...zone} />
       </FormField>
       <FormField
         id="coordinates"

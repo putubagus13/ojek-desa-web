@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { choose } from '@/test/choose';
 import { detail, detailPanel, mockDetail } from '@/test/order-detail';
 import { renderApp } from '@/test/render-app';
 
@@ -19,8 +20,8 @@ describe('ubah order', () => {
     const writes = mockDetail({ order: detail() });
     renderApp('/orders/o-1');
     const dialog = await openEdit();
-    expect(within(dialog).getByLabelText('Jemput')).toHaveValue('l-pasar');
-    expect(within(dialog).getByLabelText('Tujuan')).toHaveValue('l-sd');
+    expect(within(dialog).getByLabelText('Jemput')).toHaveTextContent('Pasar Desa');
+    expect(within(dialog).getByLabelText('Tujuan')).toHaveTextContent('SD Negeri');
 
     await userEvent.type(within(dialog).getByLabelText('Catatan (opsional)'), 'Pagar hijau');
     await submit(dialog);
@@ -37,7 +38,7 @@ describe('ubah order', () => {
     renderApp('/orders/o-1');
     const dialog = await openEdit();
 
-    await userEvent.selectOptions(within(dialog).getByLabelText('Tujuan'), 'l-balai');
+    await choose(within(dialog).getByLabelText('Tujuan'), 'Balai Desa');
     await submit(dialog);
 
     await vi.waitFor(() =>

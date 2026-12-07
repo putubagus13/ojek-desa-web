@@ -1,4 +1,4 @@
-import { useFormContext, useWatch } from 'react-hook-form';
+import { useController, useFormContext, useWatch } from 'react-hook-form';
 import { FormField } from '@/components/shared/FormField';
 import { ZoneSelect } from '@/features/master-data/components/ZoneSelect';
 import { LandmarkSelect } from '@/features/tariff/components/LandmarkSelect';
@@ -6,27 +6,27 @@ import { FREE_POINT, usesFreePoint, type OrderForm } from '../order-form.rules';
 import { TextField } from './TextField';
 
 function PointSelect({ field, label }: { field: 'pickupId' | 'dropId'; label: string }) {
-  const { register, formState } = useFormContext<OrderForm>();
+  const { control } = useFormContext<OrderForm>();
+  const point = useController({ control, name: field });
 
   return (
-    <FormField id={`order-${field}`} label={label} error={formState.errors[field]?.message}>
-      <LandmarkSelect id={`order-${field}`} {...register(field)}>
-        <option value={FREE_POINT}>Titik bebas</option>
-      </LandmarkSelect>
+    <FormField id={`order-${field}`} label={label} error={point.fieldState.error?.message}>
+      <LandmarkSelect
+        id={`order-${field}`}
+        {...point.field}
+        footer={{ value: FREE_POINT, label: 'Titik bebas' }}
+      />
     </FormField>
   );
 }
 
 function PickupZone() {
-  const { register, formState } = useFormContext<OrderForm>();
+  const { control } = useFormContext<OrderForm>();
+  const zone = useController({ control, name: 'pickupZoneId' });
 
   return (
-    <FormField
-      id="order-pickupZoneId"
-      label="Zona jemput"
-      error={formState.errors.pickupZoneId?.message}
-    >
-      <ZoneSelect id="order-pickupZoneId" emptyLabel="Pilih zona" {...register('pickupZoneId')} />
+    <FormField id="order-pickupZoneId" label="Zona jemput" error={zone.fieldState.error?.message}>
+      <ZoneSelect id="order-pickupZoneId" emptyLabel="Pilih zona" {...zone.field} />
     </FormField>
   );
 }

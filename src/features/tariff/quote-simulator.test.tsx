@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from '@/test/choose';
 import { renderApp } from '@/test/render-app';
 import { apiUrl, server } from '@/test/server';
 import { mockSettings } from '@/test/settings';
@@ -36,10 +37,9 @@ describe('simulasi tarif', () => {
     renderApp('/settings');
     const form = await region('Simulasi tarif');
 
-    await userEvent.selectOptions(within(form).getByLabelText('Layanan'), 'TITIP');
-    await within(form).findAllByRole('option', { name: 'SD Negeri' });
-    await userEvent.selectOptions(within(form).getByLabelText('Jemput'), 'l-pasar');
-    await userEvent.selectOptions(within(form).getByLabelText('Tujuan'), 'l-sd');
+    await choose(within(form).getByLabelText('Layanan'), 'Titip belanja');
+    await choose(within(form).getByLabelText('Jemput'), 'Pasar Desa');
+    await choose(within(form).getByLabelText('Tujuan'), 'SD Negeri');
     await userEvent.click(within(form).getByRole('button', { name: 'Hitung' }));
 
     const result = await within(form).findByRole('status', { name: 'Hasil simulasi' });
@@ -83,10 +83,9 @@ describe('simulasi tarif', () => {
     const bodies = mockQuote();
     renderApp('/settings');
     const form = await region('Simulasi tarif');
-    await within(form).findAllByRole('option', { name: 'SD Negeri' });
 
-    await userEvent.selectOptions(within(form).getByLabelText('Jemput'), 'l-pasar');
-    await userEvent.selectOptions(within(form).getByLabelText('Tujuan'), 'l-sd');
+    await choose(within(form).getByLabelText('Jemput'), 'Pasar Desa');
+    await choose(within(form).getByLabelText('Tujuan'), 'SD Negeri');
     await userEvent.type(within(form).getByLabelText('Atau jarak manual (km)'), '3');
     await userEvent.click(within(form).getByRole('button', { name: 'Hitung' }));
 
@@ -98,10 +97,9 @@ describe('simulasi tarif', () => {
     const bodies = mockQuote();
     renderApp('/settings');
     const form = await region('Simulasi tarif');
-    await within(form).findAllByRole('option', { name: 'SD Negeri' });
 
-    await userEvent.selectOptions(within(form).getByLabelText('Jemput'), 'l-pasar');
-    await userEvent.selectOptions(within(form).getByLabelText('Tujuan'), 'l-sd');
+    await choose(within(form).getByLabelText('Jemput'), 'Pasar Desa');
+    await choose(within(form).getByLabelText('Tujuan'), 'SD Negeri');
     await userEvent.type(within(form).getByLabelText('Atau jarak manual (km)'), 'lima');
     await userEvent.click(within(form).getByRole('button', { name: 'Hitung' }));
 

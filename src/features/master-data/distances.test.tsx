@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from '@/test/choose';
 import { apiError, mockSignedIn, ownerUser } from '@/test/fixtures';
 import { landmark, zone } from '@/test/master-data';
 import { renderApp } from '@/test/render-app';
@@ -39,7 +40,7 @@ function mockDistances(): unknown[] {
 }
 
 async function chooseOrigin(): Promise<HTMLElement> {
-  await userEvent.selectOptions(await screen.findByLabelText('Dari patokan'), 'l-pasar');
+  await choose(await screen.findByLabelText('Dari patokan'), 'Pasar Desa');
   const section = screen.getByRole('region', { name: 'Jarak antar patokan' });
   return (await within(section).findByRole('cell', { name: 'SD Negeri' })).closest(
     'tr',

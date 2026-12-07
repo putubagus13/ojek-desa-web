@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from '@/test/choose';
 import { adminUser, mockSignedIn } from '@/test/fixtures';
 import { renderApp } from '@/test/render-app';
 import { apiUrl, server } from '@/test/server';
@@ -176,7 +177,7 @@ describe('pengaturan lain', () => {
     renderApp('/settings');
     const group = await region('Aplikasi');
 
-    await userEvent.selectOptions(within(group).getByLabelText('Zona waktu'), 'Asia/Makassar');
+    await choose(within(group).getByLabelText('Zona waktu'), 'WITA (Asia/Makassar)');
     await click(group, 'Simpan');
 
     await vi.waitFor(() =>

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { choose } from '@/test/choose';
 import { KELOD, liveDriver, mockLiveDrivers } from '@/test/drivers';
 import { adminUser, apiError, mockSignedIn, ownerUser, type User } from '@/test/fixtures';
 import { renderApp } from '@/test/render-app';
@@ -54,11 +54,11 @@ describe('panel driver', () => {
     openPanel();
     await rowOf('Wayan');
 
-    await userEvent.selectOptions(screen.getByLabelText('Status'), 'Mengantar');
+    await choose(screen.getByLabelText('Status'), 'Mengantar');
     expect(screen.queryByText('Wayan')).toBeNull();
     expect(screen.getByText('Made')).toBeInTheDocument();
 
-    await userEvent.selectOptions(screen.getByLabelText('Zona'), 'A · Dusun Kaja');
+    await choose(screen.getByLabelText('Zona'), 'A · Dusun Kaja');
     expect(screen.getByText('Tidak ada driver yang cocok.')).toBeInTheDocument();
   });
 

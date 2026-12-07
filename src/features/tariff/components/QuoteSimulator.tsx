@@ -18,7 +18,7 @@ const EMPTY: QuoteInput = {
 
 export function QuoteSimulator() {
   const quote = useQuote();
-  const { register, handleSubmit, formState } = useForm<QuoteInput, unknown, QuoteBody>({
+  const { register, control, handleSubmit, formState } = useForm<QuoteInput, unknown, QuoteBody>({
     resolver: zodResolver(quoteSchema),
     defaultValues: EMPTY,
   });
@@ -28,7 +28,7 @@ export function QuoteSimulator() {
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">Memakai pengaturan yang sudah disimpan.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <QuoteFields register={register} />
+        <QuoteFields control={control} />
         <FormField
           id="kilometres"
           label="Atau jarak manual (km)"

@@ -6,6 +6,10 @@ import type { AccountFilter } from '../api';
 import { ACCOUNT_STATUS_LABEL } from '../driver.rules';
 
 const MAX_SEARCH_LENGTH = 50;
+const ACCOUNT_OPTIONS = [
+  { value: '', label: 'Semua status akun' },
+  ...Object.entries(ACCOUNT_STATUS_LABEL).map(([value, label]) => ({ value, label })),
+];
 
 interface DriverSearchProps {
   filter: AccountFilter;
@@ -35,16 +39,10 @@ export function DriverSearch({ filter, onChange }: DriverSearchProps) {
       <Select
         aria-label="Status akun"
         value={filter.accountStatus}
-        onChange={(event) => onChange({ ...filter, page: 1, accountStatus: event.target.value })}
+        onChange={(accountStatus) => onChange({ ...filter, page: 1, accountStatus })}
+        options={ACCOUNT_OPTIONS}
         className="sm:w-52"
-      >
-        <option value="">Semua status akun</option>
-        {Object.entries(ACCOUNT_STATUS_LABEL).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </Select>
+      />
     </form>
   );
 }

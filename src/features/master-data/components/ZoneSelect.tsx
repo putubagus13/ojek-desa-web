@@ -1,21 +1,15 @@
-import type { ComponentProps } from 'react';
+import type { PickerProps } from '@/components/ui/picker';
 import { Select } from '@/components/ui/select';
 import { useZones } from '../hooks';
 
-type ZoneSelectProps = ComponentProps<'select'> & { emptyLabel: string };
+type ZoneSelectProps = Omit<PickerProps, 'options'> & { emptyLabel: string };
 
-/** Pilihan zona. Pemakai memastikan zona sudah dimuat agar nilai awal tidak hilang. */
 export function ZoneSelect({ emptyLabel, ...props }: ZoneSelectProps) {
   const zones = useZones();
+  const options = (zones.data ?? []).map((zone) => ({
+    value: zone.id,
+    label: `${zone.code} · ${zone.name}`,
+  }));
 
-  return (
-    <Select {...props}>
-      <option value="">{emptyLabel}</option>
-      {zones.data?.map((zone) => (
-        <option key={zone.id} value={zone.id}>
-          {zone.code} · {zone.name}
-        </option>
-      ))}
-    </Select>
-  );
+  return <Select {...props} options={[{ value: '', label: emptyLabel }, ...options]} />;
 }

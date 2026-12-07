@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from '@/test/choose';
 import { mockSignedIn, ownerUser } from '@/test/fixtures';
 import { landmark, zone } from '@/test/master-data';
 import { renderApp } from '@/test/render-app';
@@ -49,10 +50,10 @@ describe('halaman patokan', () => {
     renderApp('/master/landmarks');
     await rowOf('SD Negeri');
 
-    await userEvent.selectOptions(screen.getByLabelText('Saring zona'), 'z-a');
+    await choose(screen.getByLabelText('Saring zona'), 'A · Dusun Kaja');
     expect(screen.queryByRole('cell', { name: 'SD Negeri' })).toBeNull();
 
-    await userEvent.selectOptions(screen.getByLabelText('Saring zona'), '');
+    await choose(screen.getByLabelText('Saring zona'), 'Semua zona');
     await userEvent.type(screen.getByLabelText('Cari patokan'), 'sd');
     expect(screen.queryByRole('cell', { name: 'Pasar Desa' })).toBeNull();
     expect(screen.getByRole('cell', { name: 'SD Negeri' })).toBeInTheDocument();
@@ -64,7 +65,7 @@ describe('halaman patokan', () => {
     const dialog = await openCreate();
 
     await userEvent.type(within(dialog).getByLabelText('Nama'), 'Balai Banjar');
-    await userEvent.selectOptions(await within(dialog).findByLabelText('Zona'), 'z-b');
+    await choose(await within(dialog).findByLabelText('Zona'), 'B · Dusun Kelod');
     await userEvent.type(within(dialog).getByLabelText(/Koordinat/), '-8.41, 115.19');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Simpan' }));
 

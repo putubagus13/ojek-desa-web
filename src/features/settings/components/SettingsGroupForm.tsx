@@ -15,7 +15,7 @@ function valuesOf(settings: Setting[]): Record<string, string> {
 
 export function SettingsGroupForm({ settings }: { settings: Setting[] }) {
   const { saveGroup, isPending, error } = useSaveGroup(settings);
-  const { register, handleSubmit, formState } = useForm<
+  const { register, control, handleSubmit, formState } = useForm<
     Record<string, string>,
     unknown,
     Record<string, number | string>
@@ -36,7 +36,7 @@ export function SettingsGroupForm({ settings }: { settings: Setting[] }) {
         <SettingField
           key={setting.key}
           setting={setting}
-          field={register(fieldName(setting.key))}
+          {...{ register, control }}
           error={errors[fieldName(setting.key)]?.message}
         />
       ))}

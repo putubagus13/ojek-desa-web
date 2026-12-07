@@ -1,19 +1,18 @@
-import type { ComponentProps } from 'react';
-import { Select } from '@/components/ui/select';
+import { Combobox, type ComboboxProps } from '@/components/ui/combobox';
 import { useLandmarks } from '@/features/master-data/hooks';
 
-export function LandmarkSelect({ children, ...props }: ComponentProps<'select'>) {
+type LandmarkSelectProps = Omit<ComboboxProps, 'options' | 'placeholder' | 'searchPlaceholder'>;
+
+export function LandmarkSelect(props: LandmarkSelectProps) {
   const landmarks = useLandmarks();
+  const options = (landmarks.data ?? []).map((item) => ({ value: item.id, label: item.name }));
 
   return (
-    <Select {...props}>
-      <option value="">Pilih patokan</option>
-      {landmarks.data?.map((item) => (
-        <option key={item.id} value={item.id}>
-          {item.name}
-        </option>
-      ))}
-      {children}
-    </Select>
+    <Combobox
+      {...props}
+      options={options}
+      placeholder="Pilih patokan"
+      searchPlaceholder="Cari patokan"
+    />
   );
 }

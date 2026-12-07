@@ -31,7 +31,7 @@ export function LandmarkList({ landmarks }: { landmarks: Landmark[] }) {
           emptyLabel="Semua zona"
           className="w-48"
           value={zoneId}
-          onChange={(event) => setZoneId(event.target.value)}
+          onChange={setZoneId}
         />
         <Input
           aria-label="Cari patokan"

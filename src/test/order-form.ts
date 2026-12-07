@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { choose } from './choose';
 import { mockSignedIn, ownerUser, type User } from './fixtures';
 import { landmark, zone } from './master-data';
 import { detail } from './orders';
@@ -73,10 +74,8 @@ export async function panel(): Promise<HTMLElement> {
   return dialog;
 }
 
-export async function pick(form: HTMLElement, label: string, option: string): Promise<void> {
-  await within(form).findAllByRole('option', { name: option });
-  await userEvent.selectOptions(within(form).getByLabelText(label), option);
-}
+export const pick = (form: HTMLElement, label: string, option: string): Promise<void> =>
+  choose(within(form).getByLabelText(label), option);
 
 export async function type(form: HTMLElement, label: string, text: string): Promise<void> {
   await userEvent.type(within(form).getByLabelText(label), text);

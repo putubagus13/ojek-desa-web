@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { FormField } from '@/components/shared/FormField';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,7 +21,7 @@ export function CreateAccountForm({ onDone }: { onDone: () => void }) {
     resolver: zodResolver(createAccountSchema),
     defaultValues: EMPTY,
   });
-  const role = useWatch({ control, name: 'role' });
+  const role = useController({ control, name: 'role' }).field;
   const submit = handleSubmit((values) => create.mutate(values, { onSuccess: onDone }));
   const { errors } = formState;
 
@@ -42,9 +42,9 @@ export function CreateAccountForm({ onDone }: { onDone: () => void }) {
         />
       </FormField>
       <RoleFields
-        roleField={register('role')}
+        roleField={role}
         dispatchField={register('canManualDispatch')}
-        showDispatch={role === 'ADMIN'}
+        showDispatch={role.value === 'ADMIN'}
       />
       <Button type="submit" disabled={create.isPending}>
         Simpan
