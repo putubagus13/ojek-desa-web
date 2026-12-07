@@ -13,8 +13,8 @@ export function AccountActions({ account }: { account: Account }) {
     account.role === 'OWNER' || (account.role === 'ADMIN' && account.canManualDispatch);
 
   return (
-    // Tanpa wrap: di HP tabel digeser ke samping, bukan barisnya yang meninggi.
-    <div className="flex gap-2">
+    // Di HP tombolnya turun baris supaya tabel tidak perlu digeser ke samping.
+    <div className="flex flex-wrap gap-2 sm:flex-nowrap">
       <ActionDialog triggerLabel="Ubah" triggerVariant="outline" title={`Ubah ${account.name}`}>
         {(close) => <EditAccountForm account={account} onDone={close} />}
       </ActionDialog>

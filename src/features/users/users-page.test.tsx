@@ -58,6 +58,16 @@ async function openDialog(button: HTMLElement): Promise<HTMLElement> {
 }
 
 describe('halaman akun', () => {
+  it('di HP, kolom yang disembunyikan dirangkum di bawah nama', async () => {
+    mockAccounts([account({ canManualDispatch: true, isActive: false })]);
+
+    renderApp('/users');
+
+    const row = await rowOf('sari');
+    expect(row).toHaveTextContent('@sari · Admin · Nonaktif');
+    expect(row).toHaveTextContent('Boleh dispatch manual');
+  });
+
   it('membuat akun ADMIN dengan izin dispatch manual', async () => {
     const bodies = mockAccounts();
     renderApp('/users');

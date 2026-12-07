@@ -27,7 +27,7 @@ function mockZones(zones = [kaja, kelod]): unknown[] {
 
 // Dicari lewat nama: kode zona juga muncul di kolom tetangga zona lain.
 const rowOf = async (name: string): Promise<HTMLElement> =>
-  (await screen.findByRole('cell', { name })).closest('tr') as HTMLElement;
+  (await screen.findByRole('cell', { name: new RegExp(`^${name}`) })).closest('tr') as HTMLElement;
 
 async function openDialog(button: HTMLElement): Promise<HTMLElement> {
   await userEvent.click(button);
@@ -43,6 +43,14 @@ describe('halaman zona', () => {
     const row = await rowOf('Dusun Kaja');
     expect(within(row).getByRole('cell', { name: 'A' })).toBeInTheDocument();
     expect(within(row).getByRole('cell', { name: 'B' })).toBeInTheDocument();
+  });
+
+  it('di HP, tetangga dan jumlah patokan dirangkum di bawah nama', async () => {
+    mockZones([{ ...kaja, landmarkCount: 3 }, kelod]);
+
+    renderApp('/master/zones');
+
+    expect(await rowOf('Dusun Kaja')).toHaveTextContent('Tetangga B · 3 patokan');
   });
 
   it('membuat zona dengan kode huruf besar dan satu tetangga', async () => {
