@@ -16,13 +16,13 @@ Dibangun dengan Vite + React + TypeScript (strict), Tailwind CSS + shadcn/ui, da
 | `/`                 | Papan Order per status dan kartu Status API                               | OWNER, ADMIN |
 | `/orders/new`       | Panel order cepat di atas papan                                           | OWNER, ADMIN |
 | `/orders/:id`       | Panel detail: aksi, teks untuk disalin, riwayat, data customer            | OWNER, ADMIN |
-| `/drivers`          | Panel driver realtime: status, zona, lama menunggu, order hari ini        | Semua peran  |
+| `/drivers`          | Panel driver realtime: ringkasan per status (sekaligus saringan) dan zona | Semua peran  |
 | `/drivers/manage`   | Semua driver: cari, saring status akun, tambah (OWNER)                    | OWNER, ADMIN |
 | `/drivers/:id`      | Profil: data, foto, link aktivasi dan QR, status akun, riwayat order      | OWNER, ADMIN |
 | `/shifts`           | Mulai/akhiri shift, catatan serah terima, riwayat, tutup paksa            | OWNER, ADMIN |
 | `/master/zones`     | Zona dan zona tetangga                                                    | OWNER        |
-| `/master/landmarks` | Patokan (klik peta atau tempel koordinat), hitung ulang dan koreksi jarak | OWNER        |
-| `/settings`         | Tabel tarif per km, simulasi tarif, dispatch, jam layanan, zona waktu     | OWNER        |
+| `/master/landmarks` | Tab daftar dan peta patokan; tab hitung ulang dan koreksi jarak           | OWNER        |
+| `/settings`         | Tab tarif (tabel per km, simulasi), dispatch & driver, layanan & aplikasi | OWNER        |
 | `/users`            | Akun: buat, ubah, nonaktifkan, reset password, izin dispatch manual       | OWNER        |
 
 ADMIN hanya bisa membuat dan mengubah order saat shift-nya aktif; di luar itu papan dan detail tetap
@@ -47,6 +47,13 @@ bisa dibaca. Koordinator hanya punya panel driver (tanpa nomor telepon), dan lan
 
 Link aktivasi rahasia, sekali pakai, dan tidak bisa ditampilkan lagi setelah dialog ditutup. Membuat link
 baru langsung melepas tautan Telegram yang lama. Butuh bot Telegram yang aktif di backend.
+
+## Komponen bersama
+
+- Pilihan pendek memakai `Select`, daftar yang perlu dicari memakai `Combobox` (`src/components/ui`).
+  Di test, pilih dengan `choose(tombol, teksPilihan)` dari `src/test/choose.ts`.
+- Halaman memakai `Page`, kartu memakai `SectionCard`, tab memakai `Tabs`, status memakai `StatusBadge`.
+- Di `DataTable`, fungsi sel tidak boleh memanggil hook. Kolom yang disembunyikan di HP memakai `WIDE_ONLY`.
 
 ## Prasyarat
 

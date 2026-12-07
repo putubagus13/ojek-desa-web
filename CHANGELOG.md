@@ -7,6 +7,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Sprint S1 sampai S4 frontend: login, shift, akun, data master, tarif, customer, order, dan driver.
 
+### Changed
+
+- **Menu di samping** yang bisa diciutkan; di HP dibuka lewat tombol menu. Jarak tepi diperlebar dan warna aksen menjadi hijau tua.
+- **Dropdown kustom** menggantikan pilihan bawaan browser; patokan bisa diketik untuk dicari (ADR-0023). Pustaka baru: Radix Select, Radix Popover, `cmdk`.
+- **Driver:** ringkasan jumlah per status yang sekaligus menjadi saringan, status berwarna, profil berbentuk kartu, dan tabel yang muat di HP.
+- **Pengaturan:** dibagi tiga tab, tabel tarif per km lebih ringkas, dan penjelasan dalam bahasa sehari-hari.
+- **Patokan:** daftar dan peta semua patokan berdampingan; jarak antar patokan pindah ke tab sendiri.
+
+### Fixed
+
+- Isi tabel tidak lagi dipasang ulang saat kolomnya berubah, sehingga fokus keyboard di tabel tidak hilang.
+
 ### Added
 
 - **Panel driver** (FR-DRV-04, 05): status, zona, lama menunggu, order hari ini, saringan status dan zona; berubah sendiri lewat realtime. Koordinator langsung diantar ke sini.
