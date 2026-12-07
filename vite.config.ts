@@ -14,5 +14,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Test halaman merender seluruh aplikasi; batas bawaan 5 dtk terlampaui saat mesin sibuk, dan
+    // harus lebih longgar daripada satu `findBy` (lihat setup) agar pesan gagalnya terbaca.
+    testTimeout: 20_000,
   },
 });
