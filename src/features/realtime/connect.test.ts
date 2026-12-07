@@ -3,7 +3,13 @@ import { connectRealtime } from './connect';
 
 function setup(refresh = vi.fn(() => Promise.resolve())) {
   const socket = new FakeSocket();
-  const handlers = { refresh, onChange: vi.fn(), onAlert: vi.fn(), onLost: vi.fn() };
+  const handlers = {
+    refresh,
+    onChange: vi.fn(),
+    onDriverChange: vi.fn(),
+    onAlert: vi.fn(),
+    onLost: vi.fn(),
+  };
   const stop = connectRealtime(socket, handlers);
   return { socket, stop, ...handlers };
 }
@@ -16,12 +22,13 @@ const settle = () => vi.advanceTimersByTime(500);
 
 describe('sambungan realtime', () => {
   it('memuat ulang setiap tersambung: event saat terputus tidak diulang server', () => {
-    const { socket, onChange, onLost } = setup();
+    const { socket, onChange, onDriverChange, onLost } = setup();
 
     socket.receive('connect');
     settle();
 
     expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onDriverChange).toHaveBeenCalledTimes(1);
     expect(onLost).toHaveBeenLastCalledWith(false);
   });
 
@@ -41,6 +48,29 @@ describe('sambungan realtime', () => {
     settle();
 
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['driver.status_changed', 'driver.updated'])(
+    '%s memuat ulang driver, bukan order',
+    (event) => {
+      const { socket, onChange, onDriverChange } = setup();
+
+      socket.receive(event, {});
+      socket.receive(event, {});
+      settle();
+
+      expect(onDriverChange).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it('event order tidak memuat ulang driver', () => {
+    const { socket, onDriverChange } = setup();
+
+    socket.receive('order.updated', {});
+    settle();
+
+    expect(onDriverChange).not.toHaveBeenCalled();
   });
 
   it('event beruntun dari satu aksi hanya memuat ulang sekali', () => {

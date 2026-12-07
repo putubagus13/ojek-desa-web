@@ -17,13 +17,16 @@ const ORDER_EVENTS = [
   'dispatch.assigned',
   'dispatch.no_driver',
 ];
+const DRIVER_EVENTS = ['driver.status_changed', 'driver.updated'];
 
 const alertSchema = z.object({ message: z.string() });
 const rejectionSchema = z.object({ data: z.object({ code: z.string() }) });
 
 export interface RealtimeHandlers {
   refresh: () => Promise<void>;
+  /** Data order berubah. */
   onChange: () => void;
+  onDriverChange: () => void;
   onAlert: (message: string) => void;
   onLost: (lost: boolean) => void;
 }
@@ -78,6 +81,7 @@ function batcher(run: () => void) {
 export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandlers): () => void {
   const retry = reconnector(socket, handlers.refresh);
   const changes = batcher(handlers.onChange);
+  const driverChanges = batcher(handlers.onDriverChange);
   let stopped = false;
   const lost = (reason: unknown) => {
     if (stopped) return;
@@ -92,10 +96,12 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
     handlers.onLost(false);
     // Event selama terputus tidak diulang server.
     changes.request();
+    driverChanges.request();
   });
   socket.on('disconnect', lost);
   socket.on('connect_error', lost);
   for (const event of ORDER_EVENTS) socket.on(event, () => changes.request());
+  for (const event of DRIVER_EVENTS) socket.on(event, () => driverChanges.request());
   socket.on('alert.raised', (payload) => {
     const alert = alertSchema.safeParse(payload);
     if (alert.success) handlers.onAlert(alert.data.message);
@@ -105,5 +111,6 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
     stopped = true;
     retry.stop();
     changes.stop();
+    driverChanges.stop();
   };
 }

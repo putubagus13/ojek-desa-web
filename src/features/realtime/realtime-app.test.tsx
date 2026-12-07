@@ -1,7 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { mockAnonymous, mockSignedIn, ownerUser } from '@/test/fixtures';
+import { liveDriver, mockLiveDrivers } from '@/test/drivers';
+import { adminUser, mockAnonymous, mockSignedIn, ownerUser } from '@/test/fixtures';
 import { sockets } from '@/test/fake-socket';
 import { mockOrders, order } from '@/test/orders';
 import { renderApp } from '@/test/render-app';
@@ -24,6 +25,19 @@ describe('realtime di dashboard', () => {
     socket.receive('order.created', order());
 
     expect(await screen.findByRole('article', { name: 'Order #027' })).toBeInTheDocument();
+  });
+
+  it('panel driver berubah sendiri, juga untuk koordinator', async () => {
+    mockSignedIn({ ...adminUser, role: 'COORDINATOR' });
+    mockLiveDrivers([liveDriver()]);
+    renderApp('/drivers');
+    const socket = await connected();
+    await screen.findByRole('cell', { name: 'Siap' });
+
+    mockLiveDrivers([liveDriver({ workStatus: 'BREAK' })]);
+    socket.receive('driver.status_changed', { driverId: 'd-wayan', workStatus: 'BREAK' });
+
+    expect(await screen.findByRole('cell', { name: 'Istirahat' })).toBeInTheDocument();
   });
 
   it('alert muncul sebagai pemberitahuan di halaman mana pun', async () => {

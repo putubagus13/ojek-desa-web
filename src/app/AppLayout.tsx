@@ -9,8 +9,8 @@ import { PAGE_ROLES } from './navigation';
 export function AppLayout() {
   const { role } = useCurrentUser();
   const seesShift = (PAGE_ROLES.shifts as readonly string[]).includes(role);
-  // Event order memuat data customer, jadi hanya untuk peran yang melihat Papan Order.
-  const realtimeLost = useRealtime((PAGE_ROLES.orders as readonly string[]).includes(role));
+  // Semua peran dashboard tersambung; server yang menyaring event menurut peran.
+  const realtimeLost = useRealtime((PAGE_ROLES.drivers as readonly string[]).includes(role));
 
   return (
     <div className="flex min-h-dvh flex-col">
