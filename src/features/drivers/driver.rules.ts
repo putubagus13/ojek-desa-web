@@ -1,4 +1,4 @@
-import type { LiveDriver } from './api';
+import type { Driver, LiveDriver } from './api';
 
 export type WorkStatus = LiveDriver['workStatus'];
 export type Zone = NonNullable<LiveDriver['zone']>;
@@ -9,6 +9,15 @@ export const WORK_STATUS_LABEL: Record<WorkStatus, string> = {
   BREAK: 'Istirahat',
   UNRESPONSIVE: 'Tidak merespons',
   OFF: 'Tidak bertugas',
+};
+
+export const ACCOUNT_STATUS_LABEL: Record<Driver['accountStatus'], string> = {
+  PENDING_ACTIVATION: 'Belum tertaut',
+  LINKED: 'Menunggu diaktifkan',
+  ACTIVE: 'Aktif',
+  SUSPENDED: 'Ditangguhkan',
+  INACTIVE: 'Nonaktif',
+  ON_LEAVE: 'Cuti',
 };
 
 const MS_PER_MINUTE = 60_000;
@@ -41,4 +50,13 @@ export function zoneOptions(drivers: LiveDriver[]): Zone[] {
 export function waitingMinutes(driver: LiveDriver, now: number): number | null {
   if (driver.workStatus !== 'READY' || !driver.readySince) return null;
   return Math.max(0, Math.floor((now - Date.parse(driver.readySince)) / MS_PER_MINUTE));
+}
+
+export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+/** Batas unggahan API (CONTRACT.md); dicek di sini supaya tidak mengunggah sia-sia. */
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+export function photoProblem(file: File): string | null {
+  if (!PHOTO_TYPES.includes(file.type)) return 'Foto harus JPEG, PNG, atau WebP';
+  return file.size > MAX_PHOTO_BYTES ? 'Foto maksimal 2 MB' : null;
 }

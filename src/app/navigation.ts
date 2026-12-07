@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth/api';
 export const PAGE_ROLES = {
   orders: ['OWNER', 'ADMIN'],
   drivers: ['OWNER', 'ADMIN', 'COORDINATOR'],
+  driverAccounts: ['OWNER', 'ADMIN'],
   shifts: ['OWNER', 'ADMIN'],
   masterData: ['OWNER'],
   settings: ['OWNER'],

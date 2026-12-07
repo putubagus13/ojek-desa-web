@@ -6,7 +6,9 @@ import { ZonesPage } from '@/features/master-data/pages/ZonesPage';
 import { SettingsPage } from '@/features/settings/pages/SettingsPage';
 import { NewOrderPanel } from '@/features/orders/components/NewOrderPanel';
 import { OrderDetailPanel } from '@/features/orders/components/OrderDetailPanel';
+import { DriverProfilePage } from '@/features/drivers/pages/DriverProfilePage';
 import { DriversPage } from '@/features/drivers/pages/DriversPage';
+import { ManageDriversPage } from '@/features/drivers/pages/ManageDriversPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
 import { AppLayout } from './AppLayout';
@@ -34,6 +36,13 @@ const pages: RouteObject[] = [
   {
     element: <RequireRole roles={PAGE_ROLES.drivers} />,
     children: [{ path: '/drivers', element: <DriversPage /> }],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.driverAccounts} />,
+    children: [
+      { path: '/drivers/manage', element: <ManageDriversPage /> },
+      { path: '/drivers/:id', element: <DriverProfilePage /> },
+    ],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.shifts} />,

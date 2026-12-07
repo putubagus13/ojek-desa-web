@@ -1,8 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { BOARD_POLL_MS } from '@/lib/constants';
-import { fetchLiveDrivers } from './api';
+import {
+  createDriver,
+  deleteDriverPhoto,
+  fetchDriver,
+  fetchDriverPhoto,
+  fetchDrivers,
+  fetchLiveDrivers,
+  updateDriver,
+  uploadDriverPhoto,
+  type AccountFilter,
+} from './api';
 
 export const DRIVERS_KEY = ['drivers'] as const;
+/** Terpisah dari `DRIVERS_KEY`: event status driver tidak perlu mengunduh ulang foto. */
+const PHOTO_KEY = 'driver-photo';
 
 export function useLiveDrivers() {
   return useQuery({
@@ -11,3 +24,51 @@ export function useLiveDrivers() {
     refetchInterval: BOARD_POLL_MS,
   });
 }
+
+export function useDrivers(filter: AccountFilter) {
+  return useQuery({
+    queryKey: [...DRIVERS_KEY, 'list', filter],
+    queryFn: () => fetchDrivers(filter),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useDriver(id: string) {
+  return useQuery({ queryKey: [...DRIVERS_KEY, 'detail', id], queryFn: () => fetchDriver(id) });
+}
+
+export function useDriverPhoto(id: string, enabled: boolean) {
+  return useQuery({ queryKey: [PHOTO_KEY, id], queryFn: () => fetchDriverPhoto(id), enabled });
+}
+
+function useDriverAction<Input, Result>(mutationFn: (input: Input) => Promise<Result>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    // Juga saat ditolak: penolakan biasanya berarti data di layar sudah usang.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: DRIVERS_KEY }),
+  });
+}
+
+export const useCreateDriver = () => useDriverAction(createDriver);
+export const useUpdateDriver = () => useDriverAction(updateDriver);
+
+function usePhotoAction<Input>(
+  mutationFn: (input: Input) => Promise<void>,
+  idOf: (input: Input) => string,
+  message: string,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: async (_, input) => {
+      toast.success(message);
+      queryClient.removeQueries({ queryKey: [PHOTO_KEY, idOf(input)] });
+      await queryClient.invalidateQueries({ queryKey: DRIVERS_KEY });
+    },
+  });
+}
+
+export const useUploadPhoto = () =>
+  usePhotoAction(uploadDriverPhoto, (input) => input.id, 'Foto disimpan');
+export const useDeletePhoto = () => usePhotoAction(deleteDriverPhoto, (id) => id, 'Foto dihapus');
