@@ -60,3 +60,8 @@ export async function cancelOrder({ id, reason }: { id: string; reason: string }
 export async function updateOrder({ id, ...body }: UpdateOrderBody & { id: string }) {
   await apiClient.patch(`/orders/${id}`, body);
 }
+
+export async function rateOrder({ id, rating }: { id: string; rating: number }): Promise<void> {
+  const body: Schemas['RateOrderBodyDto'] = { rating };
+  await apiClient.post(`/orders/${id}/rating`, body);
+}

@@ -12,6 +12,7 @@ import {
   fetchOrderMessages,
   fetchOrders,
   markPrepaid,
+  rateOrder,
   updateOrder,
 } from './api';
 import { ACTIVE_STATUSES, FINISHED_STATUSES, todayIn } from './order.rules';
@@ -117,3 +118,4 @@ export const useConfirmOrder = () => useOrderAction(confirmOrder);
 export const useMarkPrepaid = () => useOrderAction(markPrepaid);
 export const useCancelOrder = () => useOrderAction(cancelOrder);
 export const useUpdateOrder = () => useOrderAction(updateOrder);
+export const useRateOrder = () => useOrderAction(rateOrder);

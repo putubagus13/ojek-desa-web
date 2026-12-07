@@ -61,6 +61,8 @@ export function groupByColumn(orders: readonly Order[]) {
 export const formatOrderNumber = (dailyNumber: number): string =>
   `#${String(dailyNumber).padStart(3, '0')}`;
 
+export const RATING_SCALE = [1, 2, 3, 4, 5] as const;
+
 const EDITABLE: readonly OrderStatus[] = ['NEW', 'CONFIRMED'];
 const CANCELLABLE: readonly OrderStatus[] = [
   'NEW',
