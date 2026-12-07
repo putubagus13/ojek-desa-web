@@ -1,0 +1,12 @@
+import type { Role } from '@/features/auth/api';
+
+/** Halaman yang boleh dibuka tiap peran (PRD 4); dipakai menu dan penjaga rute. */
+export const PAGE_ROLES = {
+  orders: ['OWNER', 'ADMIN'],
+  shifts: ['OWNER', 'ADMIN'],
+} as const satisfies Record<string, readonly Role[]>;
+
+export const NAV_ITEMS: readonly { to: string; label: string; roles: readonly Role[] }[] = [
+  { to: '/', label: 'Papan Order', roles: PAGE_ROLES.orders },
+  { to: '/shifts', label: 'Shift', roles: PAGE_ROLES.shifts },
+];

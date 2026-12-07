@@ -1,12 +1,27 @@
 import type { RouteObject } from 'react-router';
+import { RequireRole } from '@/features/auth/components/RequireRole';
+import { RequireSession } from '@/features/auth/components/RequireSession';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
+import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { AppLayout } from './AppLayout';
+import { PAGE_ROLES } from './navigation';
 import { NotFoundPage } from './NotFoundPage';
 
 /** Rute (PRD 14). Halaman lain ditambahkan oleh sprint yang membangunnya. */
+const pages: RouteObject[] = [
+  {
+    element: <RequireRole roles={PAGE_ROLES.orders} />,
+    children: [{ path: '/', element: <OrderBoardPage /> }],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.shifts} />,
+    children: [{ path: '/shifts', element: <ShiftsPage /> }],
+  },
+];
+
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
-  { element: <AppLayout />, children: [{ path: '/', element: <OrderBoardPage /> }] },
+  { element: <RequireSession />, children: [{ element: <AppLayout />, children: pages }] },
   { path: '*', element: <NotFoundPage /> },
 ];
