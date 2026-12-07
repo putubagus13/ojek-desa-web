@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 
 interface ActionDialogProps {
   triggerLabel: string;
+  triggerIcon?: ReactNode;
   triggerVariant?: 'default' | 'outline';
   triggerDisabled?: boolean;
   title: string;
@@ -23,6 +24,7 @@ export function ActionDialog(props: ActionDialogProps) {
           variant={props.triggerVariant ?? 'default'}
           disabled={props.triggerDisabled}
         >
+          {props.triggerIcon}
           {props.triggerLabel}
         </Button>
       </DialogTrigger>
