@@ -28,12 +28,12 @@ export function ElevationDialog({ ready = true, ...props }: ElevationDialogProps
     resolver: zodResolver(elevationSchema(needsPin)),
     defaultValues: { reason: '', pin: '' },
   });
-  const submit = form.handleSubmit(({ reason, pin }) =>
-    action.mutate(
-      { reason, pin: needsPin ? pin : null },
-      { onSuccess: props.onDone, onError: () => form.resetField('pin') },
-    ),
-  );
+  const submit = form.handleSubmit(({ reason, pin }) => {
+    action.mutate({ reason, pin: needsPin ? pin : null }, { onSuccess: props.onDone });
+    // Dikosongkan sekarang, bukan setelah gagal: hasilnya baru tiba sesudah data dimuat ulang, dan
+    // saat itu admin bisa sudah mengetik PIN berikutnya.
+    form.resetField('pin');
+  });
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">

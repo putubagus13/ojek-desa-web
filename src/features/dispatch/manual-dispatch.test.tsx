@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { useElevationStore } from '@/stores/elevation.store';
 import { sockets } from '@/test/fake-socket';
 import { adminUser, apiError } from '@/test/fixtures';
@@ -200,6 +200,32 @@ describe('PIN dan token (PRD 7.3)', () => {
     expect(within(dialog).getByLabelText('Alasan')).toHaveValue('Diminta customer');
     expect(within(dialog).getByRole('radio', { name: /Wayan/ })).toBeChecked();
     expect(useElevationStore.getState().token).toBeNull();
+  });
+
+  it('PIN yang diketik tidak terhapus saat data masih dimuat ulang', async () => {
+    unlock();
+    const { state } = mockManual();
+    let slow = false;
+    server.use(
+      http.get(apiUrl('/orders/o-1'), async () => {
+        if (slow) await delay(400);
+        return HttpResponse.json({ data: state.order });
+      }),
+      http.post(apiUrl('/orders/o-1/assign'), () => {
+        slow = true;
+        return reject(403, 'ELEVATION_EXPIRED', 'Kunci sudah tertutup');
+      }),
+    );
+    const dialog = await filledDialog();
+    await submit(dialog);
+
+    const pin = await within(dialog).findByLabelText('PIN Kunci Dispatch');
+    await userEvent.type(pin, '483920');
+    await vi.waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Tetapkan driver' })).toBeEnabled(),
+    );
+
+    expect(pin).toHaveValue('483920');
   });
 
   it('belum punya PIN: diarahkan untuk mengaturnya dulu', async () => {
