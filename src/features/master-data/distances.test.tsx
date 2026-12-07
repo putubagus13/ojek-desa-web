@@ -39,7 +39,11 @@ function mockDistances(): unknown[] {
   return bodies;
 }
 
+const openDistances = async (): Promise<void> =>
+  userEvent.click(await screen.findByRole('tab', { name: 'Jarak antar patokan' }));
+
 async function chooseOrigin(): Promise<HTMLElement> {
+  await openDistances();
   await choose(await screen.findByLabelText('Dari patokan'), 'Pasar Desa');
   const section = screen.getByRole('region', { name: 'Jarak antar patokan' });
   return (await within(section).findByRole('cell', { name: 'SD Negeri' })).closest(
@@ -108,7 +112,8 @@ describe('jarak antar patokan', () => {
     );
     renderApp('/master/landmarks');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Hitung ulang jarak' }));
+    await openDistances();
+    await userEvent.click(screen.getByRole('button', { name: 'Hitung ulang jarak' }));
 
     const result = await screen.findByRole('status', { name: 'Hasil hitung ulang' });
     expect(result).toHaveTextContent('1 pasangan dihitung, 1 koreksi manual dipertahankan.');
@@ -124,7 +129,8 @@ describe('jarak antar patokan', () => {
     );
     renderApp('/master/landmarks');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Hitung ulang jarak' }));
+    await openDistances();
+    await userEvent.click(screen.getByRole('button', { name: 'Hitung ulang jarak' }));
 
     expect(await screen.findByText('Layanan rute tidak terjangkau.')).toBeInTheDocument();
   });

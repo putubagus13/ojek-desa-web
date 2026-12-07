@@ -11,24 +11,29 @@ export function DistancePanel({ landmarks }: { landmarks: Landmark[] }) {
   const origin = landmarks.find((item) => item.id === originId);
 
   return (
-    <section aria-labelledby="distance-title" className="flex flex-col gap-3">
-      <h2 id="distance-title" className="font-semibold">
-        Jarak antar patokan
-      </h2>
-      <RecomputeButton landmarks={landmarks} />
-      <div className="max-w-xs">
-        <FormField id="origin" label="Dari patokan">
-          <Combobox
-            id="origin"
-            value={originId}
-            onChange={setOriginId}
-            options={landmarks.map((item) => ({ value: item.id, label: item.name }))}
-            placeholder="Pilih patokan asal"
-            searchPlaceholder="Cari patokan"
-          />
-        </FormField>
+    <section aria-label="Jarak antar patokan" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="w-full sm:w-80">
+          <FormField id="origin" label="Dari patokan">
+            <Combobox
+              id="origin"
+              value={originId}
+              onChange={setOriginId}
+              options={landmarks.map((item) => ({ value: item.id, label: item.name }))}
+              placeholder="Pilih patokan asal"
+              searchPlaceholder="Cari patokan"
+            />
+          </FormField>
+        </div>
+        <RecomputeButton landmarks={landmarks} />
       </div>
-      {origin && <DistanceTable origin={origin} landmarks={landmarks} />}
+      {origin ? (
+        <DistanceTable origin={origin} landmarks={landmarks} />
+      ) : (
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          Pilih patokan asal untuk melihat dan mengoreksi jaraknya ke patokan lain.
+        </p>
+      )}
     </section>
   );
 }

@@ -34,7 +34,7 @@ function mockLandmarks(): unknown[] {
 }
 
 const rowOf = async (name: string): Promise<HTMLElement> =>
-  (await screen.findByRole('cell', { name })).closest('tr') as HTMLElement;
+  (await screen.findByRole('button', { name })).closest('tr') as HTMLElement;
 
 async function openDialog(button: HTMLElement): Promise<HTMLElement> {
   await userEvent.click(button);
@@ -51,12 +51,25 @@ describe('halaman patokan', () => {
     await rowOf('SD Negeri');
 
     await choose(screen.getByLabelText('Saring zona'), 'A · Dusun Kaja');
-    expect(screen.queryByRole('cell', { name: 'SD Negeri' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'SD Negeri' })).toBeNull();
 
     await choose(screen.getByLabelText('Saring zona'), 'Semua zona');
     await userEvent.type(screen.getByLabelText('Cari patokan'), 'sd');
-    expect(screen.queryByRole('cell', { name: 'Pasar Desa' })).toBeNull();
-    expect(screen.getByRole('cell', { name: 'SD Negeri' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pasar Desa' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'SD Negeri' })).toBeInTheDocument();
+  });
+
+  it('menandai di peta patokan yang dipilih dari daftar', async () => {
+    mockLandmarks();
+    renderApp('/master/landmarks');
+    const name = await screen.findByRole('button', { name: 'SD Negeri' });
+    const map = screen.getByRole('application', { name: 'Peta patokan' });
+    expect(map).not.toHaveTextContent('SD Negeri');
+
+    await userEvent.click(name);
+
+    expect(name).toHaveAttribute('aria-pressed', 'true');
+    await vi.waitFor(() => expect(map).toHaveTextContent('SD Negeri'));
   });
 
   it('membuat patokan dari koordinat yang ditempel', async () => {
