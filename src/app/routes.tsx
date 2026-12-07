@@ -7,6 +7,7 @@ import { OrderBoardPage } from '@/features/orders/pages/OrderBoardPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
 import { AppLayout } from './AppLayout';
+import { LandmarksRoute } from './LandmarksRoute';
 import { PAGE_ROLES } from './navigation';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -22,7 +23,10 @@ const pages: RouteObject[] = [
   },
   {
     element: <RequireRole roles={PAGE_ROLES.masterData} />,
-    children: [{ path: '/master/zones', element: <ZonesPage /> }],
+    children: [
+      { path: '/master/zones', element: <ZonesPage /> },
+      { path: '/master/landmarks', element: <LandmarksRoute /> },
+    ],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.users} />,

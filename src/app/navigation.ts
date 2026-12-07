@@ -12,5 +12,6 @@ export const NAV_ITEMS: readonly { to: string; label: string; roles: readonly Ro
   { to: '/', label: 'Papan Order', roles: PAGE_ROLES.orders },
   { to: '/shifts', label: 'Shift', roles: PAGE_ROLES.shifts },
   { to: '/master/zones', label: 'Zona', roles: PAGE_ROLES.masterData },
+  { to: '/master/landmarks', label: 'Patokan', roles: PAGE_ROLES.masterData },
   { to: '/users', label: 'Akun', roles: PAGE_ROLES.users },
 ];
