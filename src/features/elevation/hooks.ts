@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SESSION_KEY } from '@/features/auth/hooks';
+import { DISPATCH_KEY } from '@/features/dispatch/hooks';
 import { DRIVERS_KEY } from '@/features/drivers/hooks';
 import { ORDERS_KEY } from '@/features/orders/hooks';
 import { useNow } from '@/hooks/use-now';
@@ -13,7 +14,7 @@ import { elevate, setDispatchKey } from './api';
 /** Token tidak sah lagi: buang, supaya PIN diminta ulang. */
 const REJECTED_TOKEN = ['ELEVATION_REQUIRED', 'ELEVATION_INVALID', 'ELEVATION_EXPIRED'];
 /** Yang bisa berubah oleh aksi manual atau oleh percobaan PIN. */
-const AFFECTED = [ORDERS_KEY, DRIVERS_KEY, SESSION_KEY, ['dispatch']];
+const AFFECTED = [ORDERS_KEY, DRIVERS_KEY, SESSION_KEY, DISPATCH_KEY];
 
 /** Sisa waktu kunci terbuka (`m:ss`); `null` bila terkunci. */
 export function useElevationRemaining(): string | null {

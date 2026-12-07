@@ -4,6 +4,7 @@ import type { DriverAction, DriverStatus } from './manual.rules';
 
 type Schemas = components['schemas'];
 
+export type DispatchModeState = Schemas['DispatchModeResponseDto']['data'];
 export type CandidateList = Schemas['CandidateListResponseDto']['data'];
 export type Candidate = CandidateList['candidates'][number];
 
@@ -32,4 +33,13 @@ export async function setDriverStatus(
   body: { status: DriverStatus; reason: string },
 ): Promise<void> {
   await apiClient.post(`/orders/${orderId}/status`, body, { elevated: true });
+}
+
+export async function fetchDispatchMode(): Promise<DispatchModeState> {
+  const response = await apiClient.get<Schemas['DispatchModeResponseDto']>('/dispatch/mode');
+  return response.data.data;
+}
+
+export async function setDispatchMode(body: Schemas['SetDispatchModeBodyDto']): Promise<void> {
+  await apiClient.put('/dispatch/mode', body, { elevated: true });
 }

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { DISPATCH_KEY } from '@/features/dispatch/hooks';
 import { notifyAssigned } from '@/features/dispatch/notify-assigned';
 import { DRIVERS_KEY } from '@/features/drivers/hooks';
 import { ORDERS_KEY } from '@/features/orders/hooks';
@@ -23,6 +24,7 @@ export function useRealtime(enabled: boolean): boolean {
       refresh: refreshAccessToken,
       onChange: () => void queryClient.invalidateQueries({ queryKey: ORDERS_KEY }),
       onDriverChange: () => void queryClient.invalidateQueries({ queryKey: DRIVERS_KEY }),
+      onModeChange: () => void queryClient.invalidateQueries({ queryKey: DISPATCH_KEY }),
       onAlert: (message) => toast.warning(message),
       onAssigned: (orderId) =>
         void notifyAssigned(queryClient, orderId, (path) => void navigate(path)),

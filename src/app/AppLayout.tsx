@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { UserMenu } from '@/features/auth/components/UserMenu';
 import { useCurrentUser, useHasManualPermission } from '@/features/auth/hooks';
+import { DispatchBanner } from '@/features/dispatch/components/DispatchBanner';
 import { DispatchKeyButton } from '@/features/elevation/components/DispatchKeyButton';
 import { useRealtime } from '@/features/realtime/hooks';
 import { ShiftStatusLink } from '@/features/shifts/components/ShiftStatusLink';
@@ -37,6 +38,7 @@ export function AppLayout() {
             <UserMenu />
           </div>
         </header>
+        {seesShift && <DispatchBanner />}
         <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>

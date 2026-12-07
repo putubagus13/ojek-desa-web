@@ -10,6 +10,7 @@ function setup(refresh = vi.fn(() => Promise.resolve())) {
     onAlert: vi.fn(),
     onAssigned: vi.fn(),
     onKeyLocked: vi.fn(),
+    onModeChange: vi.fn(),
     onLost: vi.fn(),
   };
   const stop = connectRealtime(socket, handlers);
@@ -191,5 +192,13 @@ describe('sambungan realtime', () => {
     socket.receive('auth.dispatch_key_locked', {});
 
     expect(onKeyLocked.mock.calls).toEqual([['sari']]);
+  });
+
+  it.each(['dispatch.mode_changed', 'bot.health'])('memuat ulang mode pada %s', (event) => {
+    const { socket, onModeChange } = setup();
+
+    socket.receive(event, {});
+
+    expect(onModeChange).toHaveBeenCalledOnce();
   });
 });

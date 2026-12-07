@@ -8,28 +8,12 @@ import { candidate, fillUnlock, mockManual, openManual } from '@/test/manual-dis
 import { detail, detailPanel } from '@/test/order-detail';
 import { renderApp } from '@/test/render-app';
 import { apiUrl, server } from '@/test/server';
+import { onShift } from '@/test/shifts';
 
 const round = { id: 'r-1', attempt: 1, closesAt: '2030-01-01T00:00:00.000Z', interestCount: 0 };
 const driver = { id: 'd-made', name: 'Made', plate: 'DK 2000 CD' };
 const TITLE = 'Pilih driver untuk order #027';
 const MANUAL = /^(Pilih driver|Ambil alih|Ganti driver|Ubah status)$/;
-
-const onShift = (userId: string) =>
-  http.get(apiUrl('/shifts/current'), () =>
-    HttpResponse.json({
-      data: {
-        id: 's-1',
-        userId,
-        adminName: 'Sari',
-        startedAt: '2026-12-07T01:00:00.000Z',
-        endedAt: null,
-        lateMinutes: 0,
-        handoverNote: null,
-        handoverReadAt: null,
-        summary: null,
-      },
-    }),
-  );
 
 const unlock = () => useElevationStore.getState().open('tok-lama', new Date(Date.now() + 600_000));
 

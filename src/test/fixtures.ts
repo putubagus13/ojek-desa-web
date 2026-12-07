@@ -1,5 +1,6 @@
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import type { components } from '@/lib/api/schema';
+import { dispatchMode } from './dispatch-mode';
 import { pageOf } from './orders';
 import { API_ORIGIN, apiUrl, server } from './server';
 
@@ -39,6 +40,8 @@ export function mockAppData(): void {
   server.use(
     http.get(`${API_ORIGIN}/health`, () => HttpResponse.json({ status: 'ok', details: {} })),
     http.get(apiUrl('/shifts/current'), () => HttpResponse.json({ data: null })),
+    // Banner mode dispatch ada di setiap halaman OWNER dan ADMIN.
+    http.get(apiUrl('/dispatch/mode'), () => HttpResponse.json({ data: dispatchMode() })),
     // Beranda (Papan Order) memuat order dan zona waktu.
     http.get(apiUrl('/orders'), () => pageOf([])),
     http.get(apiUrl('/settings'), () =>

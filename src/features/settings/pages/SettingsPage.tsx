@@ -2,6 +2,7 @@ import { ErrorState } from '@/components/shared/ErrorState';
 import { Page } from '@/components/shared/Page';
 import { Tabs, type Tab } from '@/components/shared/Tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DispatchModeCard } from '@/features/dispatch/components/DispatchModeCard';
 import { toApiError } from '@/lib/api/errors';
 import { GroupCards } from '../components/GroupCards';
 import { TariffTab } from '../components/TariffTab';
@@ -18,6 +19,7 @@ const tabsOf = (settings: Setting[]): Tab[] =>
         <TariffTab settings={settings} />
       ) : (
         <div className="grid items-start gap-6 lg:grid-cols-2">
+          {id === 'dispatch' && <DispatchModeCard />}
           <GroupCards settings={settings} groups={groups} />
         </div>
       ),

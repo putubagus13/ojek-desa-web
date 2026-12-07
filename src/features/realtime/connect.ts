@@ -18,6 +18,7 @@ const ORDER_EVENTS = [
   'dispatch.no_driver',
 ];
 const DRIVER_EVENTS = ['driver.status_changed', 'driver.updated'];
+const MODE_EVENTS = ['dispatch.mode_changed', 'bot.health'];
 
 const alertSchema = z.object({ message: z.string() });
 const assignedSchema = z.object({ orderId: z.string(), decidedBy: z.enum(['BOT', 'ADMIN']) });
@@ -29,6 +30,8 @@ export interface RealtimeHandlers {
   /** Data order berubah. */
   onChange: () => void;
   onDriverChange: () => void;
+  /** Mode dispatch global atau kesehatan bot berubah. */
+  onModeChange: () => void;
   onAlert: (message: string) => void;
   /** Bot memilihkan driver; pilihan admin sendiri tidak perlu diberitahukan. */
   onAssigned: (orderId: string) => void;
@@ -119,11 +122,13 @@ export function connectRealtime(socket: RealtimeSocket, handlers: RealtimeHandle
     // Event selama terputus tidak diulang server.
     changes.request();
     driverChanges.request();
+    handlers.onModeChange();
   });
   socket.on('disconnect', lost);
   socket.on('connect_error', lost);
   for (const event of ORDER_EVENTS) socket.on(event, () => changes.request());
   for (const event of DRIVER_EVENTS) socket.on(event, () => driverChanges.request());
+  for (const event of MODE_EVENTS) socket.on(event, () => handlers.onModeChange());
   listenForNotices(socket, handlers);
 
   return () => {
