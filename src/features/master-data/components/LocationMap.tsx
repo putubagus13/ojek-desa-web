@@ -34,7 +34,14 @@ export function LocationMap({ selected, others, onPick }: LocationMapProps) {
   const [view] = useState(() => initialView(selected, others));
 
   return (
-    <MapContainer center={view.center} zoom={view.zoom} className="h-64 w-full rounded-md border">
+    <MapContainer
+      center={view.center}
+      zoom={view.zoom}
+      // Leaflet tidak membatalkan timer akhir animasi zoom saat peta dibongkar: menutup dialog
+      // sesaat setelah klik peta melempar TypeError.
+      zoomAnimation={false}
+      className="h-64 w-full rounded-md border"
+    >
       <TileLayer
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap"
