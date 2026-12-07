@@ -28,6 +28,6 @@ react-leaflet · sonner · date-fns · openapi-typescript · Vitest + Testing Li
 ```
 pnpm install
 pnpm gen:api            # butuh backend jalan di http://localhost:3000
-pnpm dev                # http://localhost:5173
+pnpm dev                # http://localhost:5000
 pnpm lint && pnpm typecheck && pnpm test
 ```

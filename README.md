@@ -23,7 +23,7 @@ Koordinator sudah bisa masuk, tetapi belum punya halaman sampai panel driver dib
 
 - Node **22.12.0** (`nvm use` membaca `.nvmrc`)
 - pnpm **10** (`corepack enable`)
-- Backend [`ojek-desa-api`](../ojek-desa-api) berjalan di `http://localhost:3000`, dengan `APP_URL=http://localhost:5173`
+- Backend [`ojek-desa-api`](../ojek-desa-api) berjalan di `http://localhost:3000`, dengan `APP_URL=http://localhost:5000`
 
 Beberapa pustaka sengaja ditahan di versi lama (React Router 7, jsdom 28, lint-staged 16, ESLint 9)
 karena versi terbarunya menuntut Node di atas 22.12. Naikkan bersamaan dengan `.nvmrc`, termasuk di API.
@@ -33,14 +33,14 @@ karena versi terbarunya menuntut Node di atas 22.12. Naikkan bersamaan dengan `.
 ```bash
 pnpm install
 cp .env.example .env    # opsional; bawaannya sudah http://localhost:3000
-pnpm dev                # http://localhost:5173
+pnpm dev                # http://localhost:5000
 ```
 
 Masuk pertama kali memakai akun OWNER dari seed backend (`SEED_OWNER_USERNAME` dan
 `SEED_OWNER_PASSWORD`). Hanya ADMIN yang bisa memulai shift, jadi buat akunnya di halaman **Akun**.
 
 Beranda menampilkan kartu **Status API** (database, Redis, bot Telegram). Bila muncul galat, pastikan
-backend berjalan dan `APP_URL` backend sama persis dengan alamat dashboard (CORS). Port 5173 harus
+backend berjalan dan `APP_URL` backend sama persis dengan alamat dashboard (CORS). Port 5000 harus
 kosong: `pnpm dev` berhenti bila port itu dipakai proyek lain.
 
 ## Perintah
