@@ -1,5 +1,5 @@
 import { rangeProblem, type Range } from '../report.rules';
-import { DateField } from './DateField';
+import { DateField } from '@/components/shared/DateField';
 
 export function RangeFields({
   range,

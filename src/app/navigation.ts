@@ -5,6 +5,7 @@ import {
   Clock,
   Map,
   MapPin,
+  ScrollText,
   Settings,
   Users,
   type LucideIcon,
@@ -18,6 +19,7 @@ export const PAGE_ROLES = {
   driverAccounts: ['OWNER', 'ADMIN'],
   shifts: ['OWNER', 'ADMIN'],
   reports: ['OWNER', 'ADMIN'],
+  audit: ['OWNER'],
   masterData: ['OWNER'],
   settings: ['OWNER'],
   users: ['OWNER'],
@@ -39,4 +41,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/master/landmarks', label: 'Patokan', icon: MapPin, roles: PAGE_ROLES.masterData },
   { to: '/settings', label: 'Pengaturan', icon: Settings, roles: PAGE_ROLES.settings },
   { to: '/users', label: 'Akun', icon: Users, roles: PAGE_ROLES.users },
+  { to: '/audit', label: 'Audit log', icon: ScrollText, roles: PAGE_ROLES.audit },
 ];

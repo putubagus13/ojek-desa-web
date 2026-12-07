@@ -9,6 +9,7 @@ import { OrderDetailPanel } from '@/features/orders/components/OrderDetailPanel'
 import { DriverProfilePage } from '@/features/drivers/pages/DriverProfilePage';
 import { DriversPage } from '@/features/drivers/pages/DriversPage';
 import { ManageDriversPage } from '@/features/drivers/pages/ManageDriversPage';
+import { AuditPage } from '@/features/audit/pages/AuditPage';
 import { ReportsPage } from '@/features/reports/pages/ReportsPage';
 import { ShiftsPage } from '@/features/shifts/pages/ShiftsPage';
 import { UsersPage } from '@/features/users/pages/UsersPage';
@@ -52,6 +53,10 @@ const pages: RouteObject[] = [
   {
     element: <RequireRole roles={PAGE_ROLES.reports} />,
     children: [{ path: '/reports', element: <ReportsPage /> }],
+  },
+  {
+    element: <RequireRole roles={PAGE_ROLES.audit} />,
+    children: [{ path: '/audit', element: <AuditPage /> }],
   },
   {
     element: <RequireRole roles={PAGE_ROLES.masterData} />,

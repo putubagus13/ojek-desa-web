@@ -1,6 +1,6 @@
 import { useDailyReport } from '../hooks';
 import { DailyReportView } from './DailyReportView';
-import { DateField } from './DateField';
+import { DateField } from '@/components/shared/DateField';
 import { ReportState } from './ReportState';
 
 export function DailyTab({ date, onChange }: { date: string; onChange: (date: string) => void }) {
