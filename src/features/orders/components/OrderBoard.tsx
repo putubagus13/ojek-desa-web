@@ -21,7 +21,7 @@ export function OrderBoard() {
         </p>
       )}
       {/* Di laptop tujuh kolom berdampingan; di HP ditumpuk. */}
-      <div className="grid items-start gap-2 md:auto-cols-[minmax(10.5rem,1fr)] md:grid-flow-col md:overflow-x-auto">
+      <div className="grid items-start gap-2 md:auto-cols-[minmax(9rem,1fr)] md:grid-flow-col md:overflow-x-auto">
         {groupByColumn(board.orders).map((column) => (
           <OrderColumn key={column.title} {...column} timeZone={board.timeZone as string} />
         ))}

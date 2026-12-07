@@ -1,3 +1,13 @@
+import {
+  Bike,
+  ClipboardList,
+  Clock,
+  Map,
+  MapPin,
+  Settings,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Role } from '@/features/auth/api';
 
 /** Halaman yang boleh dibuka tiap peran (PRD 4); dipakai menu dan penjaga rute. */
@@ -11,12 +21,19 @@ export const PAGE_ROLES = {
   users: ['OWNER'],
 } as const satisfies Record<string, readonly Role[]>;
 
-export const NAV_ITEMS: readonly { to: string; label: string; roles: readonly Role[] }[] = [
-  { to: '/', label: 'Papan Order', roles: PAGE_ROLES.orders },
-  { to: '/drivers', label: 'Driver', roles: PAGE_ROLES.drivers },
-  { to: '/shifts', label: 'Shift', roles: PAGE_ROLES.shifts },
-  { to: '/master/zones', label: 'Zona', roles: PAGE_ROLES.masterData },
-  { to: '/master/landmarks', label: 'Patokan', roles: PAGE_ROLES.masterData },
-  { to: '/settings', label: 'Pengaturan', roles: PAGE_ROLES.settings },
-  { to: '/users', label: 'Akun', roles: PAGE_ROLES.users },
+interface NavItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  roles: readonly Role[];
+}
+
+export const NAV_ITEMS: readonly NavItem[] = [
+  { to: '/', label: 'Papan Order', icon: ClipboardList, roles: PAGE_ROLES.orders },
+  { to: '/drivers', label: 'Driver', icon: Bike, roles: PAGE_ROLES.drivers },
+  { to: '/shifts', label: 'Shift', icon: Clock, roles: PAGE_ROLES.shifts },
+  { to: '/master/zones', label: 'Zona', icon: Map, roles: PAGE_ROLES.masterData },
+  { to: '/master/landmarks', label: 'Patokan', icon: MapPin, roles: PAGE_ROLES.masterData },
+  { to: '/settings', label: 'Pengaturan', icon: Settings, roles: PAGE_ROLES.settings },
+  { to: '/users', label: 'Akun', icon: Users, roles: PAGE_ROLES.users },
 ];

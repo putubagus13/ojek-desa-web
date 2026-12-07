@@ -1,10 +1,11 @@
-import { Link, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 import { UserMenu } from '@/features/auth/components/UserMenu';
 import { useCurrentUser } from '@/features/auth/hooks';
 import { useRealtime } from '@/features/realtime/hooks';
 import { ShiftStatusLink } from '@/features/shifts/components/ShiftStatusLink';
-import { MainNav } from './MainNav';
+import { MobileNav } from './MobileNav';
 import { PAGE_ROLES } from './navigation';
+import { Sidebar } from './Sidebar';
 
 export function AppLayout() {
   const { role } = useCurrentUser();
@@ -13,29 +14,30 @@ export function AppLayout() {
   const realtimeLost = useRealtime((PAGE_ROLES.drivers as readonly string[]).includes(role));
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2">
-        <Link to="/" className="font-semibold">
-          Ojek Desa
-        </Link>
-        <MainNav />
-        <div className="ml-auto flex items-center gap-3">
-          {realtimeLost && (
-            <span
-              role="status"
-              title="Data tetap diperbarui berkala"
-              className="rounded-full border border-destructive px-2 py-0.5 text-xs text-destructive"
-            >
-              Realtime terputus
-            </span>
-          )}
-          {seesShift && <ShiftStatusLink />}
-          <UserMenu />
-        </div>
-      </header>
-      <main className="flex-1 p-4">
-        <Outlet />
-      </main>
+    <div className="flex min-h-dvh">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col bg-muted/40">
+        <header className="sticky top-0 z-30 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card px-4 py-2 sm:px-6 lg:px-8">
+          <MobileNav />
+          <span className="font-semibold text-primary lg:hidden">Ojek Desa</span>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            {realtimeLost && (
+              <span
+                role="status"
+                title="Data tetap diperbarui berkala"
+                className="rounded-full border border-destructive px-2 py-0.5 text-xs text-destructive"
+              >
+                Realtime terputus
+              </span>
+            )}
+            {seesShift && <ShiftStatusLink />}
+            <UserMenu />
+          </div>
+        </header>
+        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }
