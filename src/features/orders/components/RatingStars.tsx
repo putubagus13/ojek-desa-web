@@ -25,7 +25,7 @@ export function RatingStars({ rating, disabled, onRate }: RatingStarsProps) {
             aria-hidden
             className={cn(
               'size-6',
-              value <= (rating ?? 0) ? 'fill-warning text-warning' : 'text-muted-foreground',
+              value <= (rating ?? 0) ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground',
             )}
           />
         </button>
