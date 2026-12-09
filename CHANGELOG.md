@@ -7,8 +7,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 
 Sprint S1 sampai S7 frontend: login, shift, akun, data master, tarif, customer, order, driver, dispatch otomatis dan manual, rating, laporan, dan audit log.
 
+### Added
+
+- `scripts/docker-push.sh`: membangun image `linux/amd64` dan mengirimnya ke Docker Hub (`putubagus13/ojek-desa-web`) dengan tag versi, `sha-<commit>`, dan `latest`.
+
 ### Changed
 
+- `docker-compose.staging.yml` memakai `image:` dari Docker Hub (variabel `DOCKERHUB_NAMESPACE`, `IMAGE_TAG`), sehingga server tidak perlu kode sumber. `--build` tetap bisa dipakai.
 - **Menu di samping** yang bisa diciutkan; di HP dibuka lewat tombol menu. Jarak tepi diperlebar dan warna aksen menjadi hijau tua.
 - **Dropdown kustom** menggantikan pilihan bawaan browser; patokan bisa diketik untuk dicari (ADR-0023). Pustaka baru: Radix Select, Radix Popover, `cmdk`.
 - **Driver:** ringkasan jumlah per status yang sekaligus menjadi saringan, status berwarna, profil berbentuk kartu, dan tabel yang muat di HP.

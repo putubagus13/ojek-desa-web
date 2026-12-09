@@ -162,14 +162,30 @@ internet ──HTTPS──> proxy TLS ──> web (nginx, 127.0.0.1:8080) ──
    - `APP_URL` = alamat dashboard, mis. `https://admin.contoh.id`
    - `TRUST_PROXY=2` (proxy TLS dan nginx dashboard). Dengan nilai 1, audit log dan pembatas permintaan
      melihat IP proxy, bukan IP pengguna.
-2. Di repo ini: `docker compose -f docker-compose.staging.yml up -d --build`
+2. Di server, cukup berkas `docker-compose.staging.yml` (tanpa kode sumber). Isi `IMAGE_TAG` (mis.
+   `IMAGE_TAG=0.1.0` di berkas `.env` di sampingnya), lalu
+   `docker compose -f docker-compose.staging.yml pull && docker compose -f docker-compose.staging.yml up -d`.
+   Image berasal dari Docker Hub (`putubagus13/ojek-desa-web`).
 3. Arahkan proxy TLS ke `127.0.0.1:8080`, **bukan** ke port API. HTTPS wajib: cookie sesi bertanda
    `Secure` di produksi.
 4. Daftarkan webhook Telegram memakai domain yang sama. Rahasia webhook ada di URL-nya; nginx dashboard
    tidak mencatatnya, pastikan proxy TLS juga tidak.
 
-Pembaruan: `git pull`, lalu ulangi langkah 2. Nama jaringan Docker API bawaannya `ojek-desa-api_default`;
+Pembaruan: kirim image baru dari laptop (lihat bawah), ganti `IMAGE_TAG`, lalu ulangi langkah 2. Nama jaringan Docker API bawaannya `ojek-desa-api_default`;
 bila berbeda, isi `API_NETWORK`.
+
+### Mengirim image ke Docker Hub
+
+Dari laptop, setelah `docker login` (access token read & write) dan semua perubahan di-commit:
+
+```bash
+./scripts/docker-push.sh               # build linux/amd64 + push: tag <versi>, sha-<commit>, latest
+./scripts/docker-push.sh --build-only  # hanya build ke Docker lokal, tanpa push
+```
+
+Namespace bawaan `putubagus13` (ubah dengan `DOCKERHUB_NAMESPACE`). `VITE_API_URL` dikosongkan saat
+build, jadi satu image berlaku untuk domain mana pun. Naikkan `version` di `package.json` bila ingin
+tag versi baru; menjalankan ulang dengan versi sama menimpa tag itu.
 
 ## Struktur
 

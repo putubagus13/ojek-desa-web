@@ -1,11 +1,17 @@
 # Dashboard untuk staging, disambungkan ke jaringan Docker milik API.
 # Jalankan API lebih dulu (docker-compose.staging.yml di ojek-desa-api), lalu:
 #
-#   docker compose -f docker-compose.staging.yml up -d --build
+#   docker compose -f docker-compose.staging.yml pull
+#   docker compose -f docker-compose.staging.yml up -d
+#
+# Image diambil dari Docker Hub (dikirim lewat scripts/docker-push.sh); server tidak perlu kode
+# sumber. Tambahkan --build pada `up` untuk membangun dari sumber. Tag diatur lewat IMAGE_TAG
+# (bawaan latest; pakai tag versi/sha agar bisa rollback), mis. di berkas `.env` di samping compose.
 #
 # Port hanya dibuka ke localhost; pasang reverse proxy (TLS) di depannya. Lihat README.
 services:
   web:
+    image: ${DOCKERHUB_NAMESPACE:-putubagus13}/ojek-desa-web:${IMAGE_TAG:-latest}
     build: .
     restart: unless-stopped
     environment:
