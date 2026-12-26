@@ -11,7 +11,7 @@ export function OrderDetailBody({ order, timeZone }: { order: OrderDetail; timeZ
     <>
       <OrderSummary order={order} timeZone={timeZone} />
       <OrderActionBar order={order} timeZone={timeZone} />
-      <OrderMessages orderId={order.id} />
+      <OrderMessages orderId={order.id} customerPhone={order.customer.phone} />
       {order.status === 'COMPLETED' && <OrderRating order={order} />}
       <CustomerCard order={order} timeZone={timeZone} />
       <OrderHistory orderId={order.id} timeZone={timeZone} />
