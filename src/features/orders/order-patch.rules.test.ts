@@ -20,7 +20,7 @@ describe('formFromOrder', () => {
 
   it('titik bebas membawa alamat dan jaraknya', () => {
     const free = order({
-      pickup: { landmarkId: null, text: 'Rumah Pak RT', zoneId: 'z-a' },
+      pickup: { landmarkId: null, text: 'Rumah Pak RT', zoneId: 'z-a', lat: null, lng: null },
       distanceMeters: 3500,
     });
 
@@ -29,6 +29,29 @@ describe('formFromOrder', () => {
       pickupText: 'Rumah Pak RT',
       pickupZoneId: 'z-a',
       kilometres: '3,5',
+    });
+  });
+});
+
+describe('formFromOrder: pin peta', () => {
+  it('koordinat menjadi string, null menjadi kosong', () => {
+    const pinned = order({
+      pickup: {
+        landmarkId: null,
+        text: 'Depan rumah',
+        zoneId: 'z-a',
+        lat: -5.230958,
+        lng: 105.820786,
+      },
+      drop: { landmarkId: 'l-sd', text: 'SD Negeri', lat: null, lng: null },
+      distanceMeters: 4200,
+    });
+
+    expect(formFromOrder(pinned, JAKARTA)).toMatchObject({
+      pickupLat: '-5.230958',
+      pickupLng: '105.820786',
+      dropLat: '',
+      dropLng: '',
     });
   });
 });
@@ -68,5 +91,37 @@ describe('toOrderPatch', () => {
     expect(patch({ estPurchase: '' }, titip)).toEqual({ estPurchase: null });
     // Server menghapus perkiraan belanja sendiri; mengirimnya malah ditolak.
     expect(patch({ service: 'OJEK' }, titip)).toEqual({ service: 'OJEK' });
+  });
+});
+
+describe('toOrderPatch: pin peta', () => {
+  const pinned = formFromOrder(
+    order({
+      pickup: {
+        landmarkId: null,
+        text: 'Depan rumah',
+        zoneId: 'z-a',
+        lat: -5.230958,
+        lng: 105.820786,
+      },
+      drop: { landmarkId: 'l-sd', text: 'SD Negeri', lat: null, lng: null },
+      distanceMeters: 4200,
+      note: 'Awal',
+    }),
+    JAKARTA,
+  );
+  const patch = (changes: Partial<typeof pinned>) =>
+    toOrderPatch(pinned, { ...pinned, ...changes }, JAKARTA);
+
+  it('mengubah catatan saja tidak memuat jemput/tujuan (pin di server tetap)', () => {
+    expect(patch({ note: 'Lewat gang' })).toEqual({ note: 'Lewat gang' });
+  });
+
+  it('mengubah pickupLat saja memuat rute lengkap dengan pin dan jarak', () => {
+    expect(patch({ pickupLat: '-5.25', pickupLng: '105.84' })).toEqual({
+      pickup: { text: 'Depan rumah', zoneId: 'z-a', lat: -5.25, lng: 105.84 },
+      drop: { landmarkId: 'l-sd' },
+      distanceMeters: 4200,
+    });
   });
 });

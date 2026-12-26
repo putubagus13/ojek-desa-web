@@ -1,15 +1,27 @@
 import type { Order, UpdateOrderBody } from './api';
-import { FREE_POINT, isoToZonedLocal, toOrderBody, type OrderForm } from './order-form.rules';
+import {
+  FREE_POINT,
+  isoToZonedLocal,
+  metersToKilometres,
+  toOrderBody,
+  type OrderForm,
+} from './order-form.rules';
 
-const METERS_PER_KM = 1000;
 const ROUTE_FIELDS = [
   'pickupId',
   'pickupText',
   'pickupZoneId',
+  'pickupLat',
+  'pickupLng',
   'dropId',
   'dropText',
+  'dropLat',
+  'dropLng',
   'kilometres',
 ] as const;
+
+/** Koordinat dari API (`null` = tanpa pin) menjadi isian form (`''` = tanpa pin). */
+const pinText = (value: number | null): string => (value === null ? '' : String(value));
 
 export function formFromOrder(order: Order, timeZone: string): OrderForm {
   const { pickup, drop } = order;
@@ -22,9 +34,13 @@ export function formFromOrder(order: Order, timeZone: string): OrderForm {
     pickupId: pickup.landmarkId ?? FREE_POINT,
     pickupText: pickup.landmarkId ? '' : pickup.text,
     pickupZoneId: pickup.zoneId,
+    pickupLat: pinText(pickup.lat),
+    pickupLng: pinText(pickup.lng),
     dropId: drop.landmarkId ?? FREE_POINT,
     dropText: drop.landmarkId ? '' : drop.text,
-    kilometres: free ? String(order.distanceMeters / METERS_PER_KM).replace('.', ',') : '',
+    dropLat: pinText(drop.lat),
+    dropLng: pinText(drop.lng),
+    kilometres: free ? metersToKilometres(order.distanceMeters) : '',
     scheduledAt: order.scheduledAt ? isoToZonedLocal(order.scheduledAt, timeZone) : '',
     note: order.note ?? '',
     estPurchase: order.estPurchase === null ? '' : String(order.estPurchase),

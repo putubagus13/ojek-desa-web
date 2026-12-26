@@ -1106,6 +1106,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/map-links/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Baca link peta
+         * @description Mengubah link Google Maps (penuh, atau pendek `maps.app.goo.gl`/`goo.gl`) yang disalin dari WhatsApp menjadi koordinat dan teks alamat (reverse geocode gateway peta). `text` bernilai `null` bila alamat tidak ditemukan; koordinat tetap dipakai. Tidak mengubah data dan tidak dicatat di audit log.
+         */
+        post: operations["MapLinksController_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/route-distances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hitung jarak rute motor dua titik
+         * @description Jarak rute motor dari `from` ke `to` lewat gateway peta; tiap ujung titik bebas (`{ lat, lng }`) atau patokan (`{ landmarkId }`). Dua patokan memakai tabel jarak antar patokan, bukan endpoint ini. Hanya tersedia dengan `ROUTING_PROVIDER=maps`. Tidak mengubah data dan tidak dicatat di audit log.
+         */
+        post: operations["RouteDistancesController_calculate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2055,10 +2095,16 @@ export interface components {
                     landmarkId: string | null;
                     text: string;
                     zoneId: string;
+                    /** @description Pin peta titik bebas; null bila tanpa pin */
+                    lat: number | null;
+                    lng: number | null;
                 };
                 drop: {
                     landmarkId: string | null;
                     text: string;
+                    /** @description Pin peta titik bebas; null bila tanpa pin */
+                    lat: number | null;
+                    lng: number | null;
                 };
                 distanceMeters: number;
                 /** @description Tarif (snapshot saat order dibuat/diubah) */
@@ -2212,10 +2258,16 @@ export interface components {
                     landmarkId: string | null;
                     text: string;
                     zoneId: string;
+                    /** @description Pin peta titik bebas; null bila tanpa pin */
+                    lat: number | null;
+                    lng: number | null;
                 };
                 drop: {
                     landmarkId: string | null;
                     text: string;
+                    /** @description Pin peta titik bebas; null bila tanpa pin */
+                    lat: number | null;
+                    lng: number | null;
                 };
                 distanceMeters: number;
                 /** @description Tarif (snapshot saat order dibuat/diubah) */
@@ -2273,18 +2325,26 @@ export interface components {
                 phone: string;
                 name?: string;
             };
-            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text, zoneId }`) */
+            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text, zoneId }`, opsional `lat` + `lng` dari link peta) */
             pickup: {
                 landmarkId: string;
             } | {
                 text: string;
                 zoneId: string;
+                /** @example -5.230958 */
+                lat?: number;
+                /** @example 105.820786 */
+                lng?: number;
             };
-            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text }`) */
+            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text }`, opsional `lat` + `lng` dari link peta) */
             drop: {
                 landmarkId: string;
             } | {
                 text: string;
+                /** @example -5.230958 */
+                lat?: number;
+                /** @example 105.820786 */
+                lng?: number;
             };
             /** @description Wajib bila jemput atau tujuan titik bebas; dilarang bila keduanya patokan. */
             distanceMeters?: number;
@@ -2328,18 +2388,26 @@ export interface components {
         UpdateOrderBodyDto: {
             /** @enum {string} */
             service?: "OJEK" | "ANTAR" | "TITIP";
-            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text, zoneId }`) */
+            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text, zoneId }`, opsional `lat` + `lng` dari link peta) */
             pickup?: {
                 landmarkId: string;
             } | {
                 text: string;
                 zoneId: string;
+                /** @example -5.230958 */
+                lat?: number;
+                /** @example 105.820786 */
+                lng?: number;
             };
-            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text }`) */
+            /** @description Patokan (`{ landmarkId }`) atau titik bebas (`{ text }`, opsional `lat` + `lng` dari link peta) */
             drop?: {
                 landmarkId: string;
             } | {
                 text: string;
+                /** @example -5.230958 */
+                lat?: number;
+                /** @example 105.820786 */
+                lng?: number;
             };
             /** @description Wajib bila jemput atau tujuan titik bebas; dilarang bila keduanya patokan. */
             distanceMeters?: number;
@@ -2362,6 +2430,51 @@ export interface components {
         CancelOrderBodyDto: {
             /** @example Customer membatalkan */
             reason: string;
+        };
+        ResolveMapLinkBodyDto: {
+            /**
+             * @description Link Google Maps (penuh atau pendek) yang disalin dari WhatsApp
+             * @example https://maps.google.com/?q=-5.230958,105.820786
+             */
+            url: string;
+        };
+        MapLinkResponseDto: {
+            data: {
+                /** @example -5.230958 */
+                lat: number;
+                /** @example 105.820786 */
+                lng: number;
+                /**
+                 * @description Alamat dari reverse geocode. `null` bila alamat tidak ditemukan atau gateway peta tidak bisa dihubungi; koordinat tetap berlaku.
+                 * @example Jalan Raya Karang Anyar, Karang Anyar, Lampung Timur
+                 */
+                text: string | null;
+            };
+        };
+        RouteDistanceBodyDto: {
+            /** @description Titik bebas (`{ lat, lng }`) atau patokan (`{ landmarkId }`) */
+            from: {
+                lat: number;
+                lng: number;
+            } | {
+                landmarkId: string;
+            };
+            /** @description Titik bebas (`{ lat, lng }`) atau patokan (`{ landmarkId }`) */
+            to: {
+                lat: number;
+                lng: number;
+            } | {
+                landmarkId: string;
+            };
+        };
+        RouteDistanceResponseDto: {
+            data: {
+                /**
+                 * @description Jarak rute motor dari `from` ke `to`, meter bulat
+                 * @example 1108
+                 */
+                distanceMeters: number;
+            };
         };
     };
     responses: never;
@@ -4498,6 +4611,94 @@ export interface operations {
             };
             /** @description Sudah ON_TRIP/selesai/batal (`ORDER_NOT_CANCELLABLE`) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MapLinksController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveMapLinkBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapLinkResponseDto"];
+                };
+            };
+            /** @description Bukan link peta yang dikenal atau tanpa koordinat (`MAP_LINK_INVALID`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Peran tidak diizinkan (`FORBIDDEN_ROLE`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RouteDistancesController_calculate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteDistanceBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteDistanceResponseDto"];
+                };
+            };
+            /** @description Input tidak valid, atau kedua ujung patokan */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Peran tidak diizinkan (`FORBIDDEN_ROLE`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Patokan tidak ada (`LANDMARK_NOT_FOUND`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tidak ada rute jalan (`ROUTE_UNREACHABLE`) atau provider bukan `maps` (`AUTO_DISTANCE_UNAVAILABLE`) */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

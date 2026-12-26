@@ -1,4 +1,5 @@
 import { isWhatsappNumber } from '@/features/customers/phone';
+import type { RouteDistanceBody } from '@/features/locations/api';
 import { parseKilometres } from '@/features/master-data/distance.rules';
 import type { CreateOrderBody } from './api';
 
@@ -6,6 +7,11 @@ import type { CreateOrderBody } from './api';
 export const FREE_POINT = 'free';
 /** Sama dengan `MAX_ESTIMATE` backend. */
 const MAX_ESTIMATE = 100_000_000;
+const METERS_PER_KM = 1000;
+/** URL `http(s)` pertama di teks; berhenti di spasi atau tanda kutip/kurung sudut. */
+const URL_PATTERN = /https?:\/\/[^\s<>"']+/i;
+/** Tanda baca di ujung kalimat yang bukan bagian dari URL. */
+const TRAILING_PUNCTUATION = /[).,;:!]+$/;
 
 export interface OrderForm {
   service: CreateOrderBody['service'];
@@ -14,8 +20,13 @@ export interface OrderForm {
   pickupId: string;
   pickupText: string;
   pickupZoneId: string;
+  /** Pin peta dari link (string seperti isian lain); `''` = tanpa pin. Hanya berarti untuk titik bebas. */
+  pickupLat: string;
+  pickupLng: string;
   dropId: string;
   dropText: string;
+  dropLat: string;
+  dropLng: string;
   kilometres: string;
   scheduledAt: string;
   note: string;
@@ -45,6 +56,51 @@ export function isoToZonedLocal(iso: string, timeZone: string): string {
     timeStyle: 'short',
   }).format(new Date(iso));
   return wall.replace(' ', 'T');
+}
+
+/** Link peta pertama di teks yang ditempel admin (boleh seluruh pesan WhatsApp); `null` bila tidak ada. */
+export function extractMapUrl(text: string): string | null {
+  const match = URL_PATTERN.exec(text);
+  return match ? match[0].replace(TRAILING_PUNCTUATION, '') : null;
+}
+
+interface Pin {
+  lat: number;
+  lng: number;
+}
+
+/** Pin sah hanya bila lat dan lng sama-sama terisi dan berupa angka; selain itu bukan pin. */
+function pinOf(lat: string, lng: string): Pin | null {
+  if (!lat.trim() || !lng.trim()) return null;
+  const point = { lat: Number(lat), lng: Number(lng) };
+  return Number.isFinite(point.lat) && Number.isFinite(point.lng) ? point : null;
+}
+
+type Endpoint = RouteDistanceBody['from'];
+
+/** Satu ujung rute untuk jarak otomatis: pin, patokan, atau `null` bila belum lengkap. */
+function endpointOf(id: string, lat: string, lng: string): Endpoint | null {
+  if (id === FREE_POINT) return pinOf(lat, lng);
+  return id ? { landmarkId: id } : null;
+}
+
+/**
+ * Badan `POST /route-distances` bila jarak bisa dihitung otomatis: kedua ujung lengkap dan
+ * paling sedikit satu berupa pin. `null` untuk dua patokan (memakai jarak antar patokan, bukan
+ * gateway), ujung yang belum lengkap, atau titik bebas tanpa pin (jarak manual).
+ */
+export function autoDistanceBody(
+  form: Pick<OrderForm, 'pickupId' | 'dropId' | 'pickupLat' | 'pickupLng' | 'dropLat' | 'dropLng'>,
+): RouteDistanceBody | null {
+  const from = endpointOf(form.pickupId, form.pickupLat, form.pickupLng);
+  const to = endpointOf(form.dropId, form.dropLat, form.dropLng);
+  if (!from || !to) return null;
+  return 'landmarkId' in from && 'landmarkId' in to ? null : { from, to };
+}
+
+/** Meter → isian km ("1,108", "5,2", "1"), kebalikan `parseKilometres`. */
+export function metersToKilometres(meters: number): string {
+  return String(meters / METERS_PER_KM).replace('.', ',');
 }
 
 export const usesFreePoint = (form: Pick<OrderForm, 'pickupId' | 'dropId'>): boolean =>
@@ -86,9 +142,16 @@ export function toOrderBody(form: OrderForm, timeZone: string): CreateOrderBody 
     customer: { phone: form.phone.trim(), ...(name && { name }) },
     pickup:
       form.pickupId === FREE_POINT
-        ? { text: form.pickupText.trim(), zoneId: form.pickupZoneId }
+        ? {
+            text: form.pickupText.trim(),
+            zoneId: form.pickupZoneId,
+            ...pinOf(form.pickupLat, form.pickupLng),
+          }
         : { landmarkId: form.pickupId },
-    drop: form.dropId === FREE_POINT ? { text: form.dropText.trim() } : { landmarkId: form.dropId },
+    drop:
+      form.dropId === FREE_POINT
+        ? { text: form.dropText.trim(), ...pinOf(form.dropLat, form.dropLng) }
+        : { landmarkId: form.dropId },
     // API melarang jarak manual bila keduanya patokan.
     ...(usesFreePoint(form) && { distanceMeters: parseKilometres(form.kilometres) ?? 0 }),
     ...(form.scheduledAt && { scheduledAt: zonedToIso(form.scheduledAt, timeZone) }),
