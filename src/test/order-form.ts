@@ -7,6 +7,9 @@ import { landmark, zone } from './master-data';
 import { detail } from './orders';
 import { apiUrl, server } from './server';
 
+/** Sama dengan "3,5" km yang diketik test lama; jarak otomatis tidak mengubah nilainya. */
+export const DEFAULT_ROUTE_METERS = 3500;
+
 export const quoteResult = {
   service: 'OJEK',
   distanceMeters: 5200,
@@ -52,6 +55,10 @@ export function mockOrderForm({ user = ownerUser, customers = [], talangan }: Op
     http.post(apiUrl('/tariff/quote'), () =>
       HttpResponse.json({ data: { ...quoteResult, talangan: talangan ?? null } }),
     ),
+    // Jarak otomatis bernilai tetap, kecuali test memasang `mockRouteDistance` sendiri.
+    http.post(apiUrl('/route-distances'), () =>
+      HttpResponse.json({ data: { distanceMeters: DEFAULT_ROUTE_METERS } }),
+    ),
     http.post(apiUrl('/orders'), async ({ request }) => {
       bodies.push(await request.json());
       return HttpResponse.json({ data: created }, { status: 201 });
@@ -89,4 +96,53 @@ export async function fillBasics(form: HTMLElement): Promise<void> {
   await type(form, 'Nomor WA', '081234567890');
   await pick(form, 'Jemput', 'Pasar Desa');
   await pick(form, 'Tujuan', 'SD Negeri');
+}
+
+export const PIN = { lat: -5.230958, lng: 105.820786 };
+export const PIN2 = { lat: -5.241, lng: 105.83 };
+
+interface MapLinkResult {
+  lat: number;
+  lng: number;
+  text: string | null;
+}
+
+/** `POST /map-links/resolve` palsu; mengembalikan badan permintaan yang diterima (hanya `{ url }`). */
+export function mockMapLinks(
+  result: MapLinkResult | ((url: string) => MapLinkResult) = {
+    ...PIN,
+    text: 'Jalan Raya Karang Anyar, Lampung Timur',
+  },
+): unknown[] {
+  const bodies: unknown[] = [];
+  server.use(
+    http.post(apiUrl('/map-links/resolve'), async ({ request }) => {
+      const body = (await request.json()) as { url: string };
+      bodies.push(body);
+      return HttpResponse.json({ data: typeof result === 'function' ? result(body.url) : result });
+    }),
+  );
+  return bodies;
+}
+
+type DistanceAnswer = number | ((index: number) => Promise<number> | number);
+
+/** `POST /route-distances` palsu; `answer` boleh fungsi per permintaan (urutan 0, 1, …). Mengembalikan badan yang diterima. */
+export function mockRouteDistance(answer: DistanceAnswer = DEFAULT_ROUTE_METERS): unknown[] {
+  const bodies: unknown[] = [];
+  server.use(
+    http.post(apiUrl('/route-distances'), async ({ request }) => {
+      const index = bodies.push(await request.json()) - 1;
+      const meters = typeof answer === 'number' ? answer : await answer(index);
+      return HttpResponse.json({ data: { distanceMeters: meters } });
+    }),
+  );
+  return bodies;
+}
+
+/** Menempel `text` ke isian lalu memindahkan fokus, seperti admin yang menyalin dari WhatsApp. */
+export async function pasteInto(form: HTMLElement, label: string, text: string): Promise<void> {
+  await userEvent.click(within(form).getByLabelText(label));
+  await userEvent.paste(text);
+  await userEvent.tab();
 }
