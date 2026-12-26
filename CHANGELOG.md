@@ -9,6 +9,7 @@ Sprint S1 sampai S7 frontend: login, shift, akun, data master, tarif, customer, 
 
 ### Added
 
+- Tombol "Kirim via WhatsApp" pada setiap teks siap salin di detail order. Tombol membuka chat WhatsApp customer order itu dengan teks sudah terisi, sehingga pesan tidak tertempel ke chat customer lain. Tanpa nomor customer yang wajar tombol tidak tampil; "Salin" tetap ada (FR-ORD-07).
 - `scripts/docker-push.sh`: membangun image `linux/amd64` dan mengirimnya ke Docker Hub (`putubagus13/ojek-desa-web`) dengan tag versi, `sha-<commit>`, dan `latest`.
 
 ### Changed
