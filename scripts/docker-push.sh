@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Bangun image dashboard untuk server amd64, lalu kirim ke Docker Hub.
+# Bangun image dashboard untuk server arm64 (Oracle Cloud Ampere), lalu kirim ke Docker Hub.
 #
 #   docker login                      # sekali, dengan access token (read & write)
 #   ./scripts/docker-push.sh          # build + push
 #   ./scripts/docker-push.sh --build-only   # build saja ke Docker lokal, tanpa push
 #
-# Variabel opsional: DOCKERHUB_NAMESPACE (bawaan putubagus13), PLATFORM (bawaan linux/amd64),
-# ALLOW_DIRTY=1 (izinkan perubahan yang belum di-commit).
+# Variabel opsional: DOCKERHUB_NAMESPACE (bawaan putubagus13), PLATFORM (bawaan linux/arm64; isi
+# linux/amd64 untuk server Intel/AMD), ALLOW_DIRTY=1 (izinkan perubahan yang belum di-commit).
 #
 # Tag: versi dari package.json, sha-<commit>, dan latest. VITE_API_URL sengaja kosong (API satu
 # alamat dengan dashboard, lihat Dockerfile), jadi satu image berlaku untuk semua domain.
@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NAMESPACE="${DOCKERHUB_NAMESPACE:-putubagus13}"
-PLATFORM="${PLATFORM:-linux/amd64}"
+PLATFORM="${PLATFORM:-linux/arm64}"
 REPO="$NAMESPACE/ojek-desa-web"
 BUILD_ONLY=0
 [ "${1:-}" = "--build-only" ] && BUILD_ONLY=1

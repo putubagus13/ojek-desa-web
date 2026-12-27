@@ -11,7 +11,7 @@ Sprint S1 sampai S7 frontend: login, shift, akun, data master, tarif, customer, 
 
 - Isian "Alamat jemput" dan "Alamat tujuan" pada titik bebas menerima link peta dari WhatsApp (boleh seluruh pesan): alamat terisi dari gateway peta, pin tersimpan di order, dan tombol "Lepas titik" menghapusnya. Bila kedua ujung berkoordinat (atau satu pin dan satu patokan), "Jarak (km)" terisi otomatis dari rute motor dan boleh diubah. Berlaku juga di form ubah order; membuka form tidak mengubah jarak tersimpan (FR-ORD-11).
 - Tombol "Kirim via WhatsApp" pada setiap teks siap salin di detail order. Tombol membuka chat WhatsApp customer order itu dengan teks sudah terisi, sehingga pesan tidak tertempel ke chat customer lain. Tanpa nomor customer yang wajar tombol tidak tampil; "Salin" tetap ada (FR-ORD-07).
-- `scripts/docker-push.sh`: membangun image `linux/amd64` dan mengirimnya ke Docker Hub (`putubagus13/ojek-desa-web`) dengan tag versi, `sha-<commit>`, dan `latest`.
+- `scripts/docker-push.sh`: membangun image `linux/arm64` (server Oracle Cloud Ampere; `PLATFORM=linux/amd64` untuk server Intel/AMD) dan mengirimnya ke Docker Hub (`putubagus13/ojek-desa-web`) dengan tag versi, `sha-<commit>`, dan `latest`. Image yang sempat dikirim sebelumnya masih `linux/amd64`; push berikutnya dengan versi yang sama menimpanya.
 
 ### Changed
 
